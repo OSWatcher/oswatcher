@@ -9,23 +9,15 @@ done
 
 echo "MinIO is ready!"
 
-# Check if user exists
-if mc admin user info myminio "${MINIO_ACCESS_KEY}" 2>/dev/null; then
-  echo "User '${MINIO_ACCESS_KEY}' already exists, skipping creation"
-else
-  echo "Creating user '${MINIO_ACCESS_KEY}' with readonly access..."
-
-  # Generate password or use provided one
-  if [ -z "${MINIO_SECRET_KEY}" ]; then
-    echo "ERROR: MINIO_SECRET_KEY must be set"
-    exit 1
-  fi
-
-  mc admin user add myminio "${MINIO_ACCESS_KEY}" "${MINIO_SECRET_KEY}"
-  mc admin policy attach myminio readonly --user "${MINIO_ACCESS_KEY}"
-
-  echo "User '${MINIO_ACCESS_KEY}' created successfully with readonly policy"
+if [ -z "${MINIO_SECRET_KEY}" ]; then
+  echo "ERROR: MINIO_SECRET_KEY must be set"
+  exit 1
 fi
+
+# Both commands also work on an existing user: they update its secret and restore its policy.
+echo "Setting up user '${MINIO_ACCESS_KEY}' with readonly access..."
+mc admin user add myminio "${MINIO_ACCESS_KEY}" "${MINIO_SECRET_KEY}"
+mc admin policy attach myminio readonly --user "${MINIO_ACCESS_KEY}"
 
 # Ensure objects bucket is private
 echo "Setting 'objects' bucket to private..."

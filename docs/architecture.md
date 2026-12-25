@@ -43,7 +43,7 @@ OSWatcher is a pipeline. An OS image goes in at one end; a queryable graph comes
 | **procedure-init** | `ghcr.io/oswatcher/oswatcher-procedures` | Installs the [custom Neo4j diff procedures](https://github.com/OSWatcher/oswatcher-procedures) JAR into Neo4j's plugin volume before the database starts. In development, **procedure-builder** builds the JAR instead |
 | **minio-security-check** | `alpine` | Refuses to start MinIO with the password `minioadmin`. Not in development |
 | **MinIO** | `pgsty/minio` | S3-compatible object storage for file blobs. Empty by default: the published corpus has no file contents |
-| **minio-init** | `pgsty/mc` | Creates the read-only user the API downloads blobs with, and makes the `objects` bucket private if it exists |
+| **minio-init** | `pgsty/mc` | Creates or updates the read-only user the API downloads blobs with, and makes the `objects` bucket private if it exists |
 | **API** | `ghcr.io/oswatcher/graphql-api` | GraphQL API over the graph, and blob downloads |
 | **Traefik** | `traefik` | Reverse proxy. Terminates TLS when `HTTP_SCHEME=https`; the local default is plain HTTP |
 | **Frontend** | `ghcr.io/oswatcher/frontend` | Vue 3 web UI |

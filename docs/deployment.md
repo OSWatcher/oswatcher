@@ -16,7 +16,7 @@ expose an instance, edit `.env`:
 | `BIND_ADDRESS` | the interface you intend to expose; applies to Traefik (ports 80 and 443) |
 | `INTERNAL_BIND_ADDRESS` | leave unset: Neo4j (7474, 7687) and MinIO (9000, 9001) then listen on `127.0.0.1` only. Set it to a private interface if osw-builder writes from another host |
 | `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` | your own credentials. The production overlay refuses only the password `minioadmin`: it **accepts** the public `oswatcher-local` from the committed `.env` |
-| `MINIO_SECRET_KEY` | your own secret for the read-only download user. Set it before the first `up -d`: `minio-init` does not update an existing user |
+| `MINIO_SECRET_KEY` | your own secret for the read-only download user. To change it later, edit it and run `docker compose up -d` |
 | `NEO4J_AUTH` | `neo4j/<strong-password>`, and set `NEO4J_USER` / `NEO4J_PASSWORD` to match |
 | `NEO4J_HEAP_INITIAL_SIZE`, `NEO4J_HEAP_MAX_SIZE`, `NEO4J_PAGECACHE_SIZE` | size for your corpus; the committed values suit local evaluation only |
 | `SEED_DB` | `false` if you will restore your own backup or build your own corpus; leave `true` to bootstrap the server from the published dump on first `up -d` |
