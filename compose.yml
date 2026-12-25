@@ -25,8 +25,12 @@ services:
     depends_on:
       db-seed:
         condition: service_completed_successfully
+        # stop Neo4j before a re-seed: a dump cannot be loaded into a running database
+        restart: true
     healthcheck:
-      test: ["CMD", "neo4j", "status"]
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://localhost:7474"]
+      start_period: 5m
+      start_interval: 2s
       interval: 1m
       timeout: 10s
       retries: 3

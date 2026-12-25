@@ -9,6 +9,7 @@ services:
     depends_on:
       procedure-builder:
         condition: service_completed_successfully
+        restart: true # Neo4j loads plugins only at startup
     environment:
       NEO4J_apoc_export_file_enabled: "true"  # Enable APOC export to files
       NEO4J_db_logs_query_enabled: "VERBOSE"

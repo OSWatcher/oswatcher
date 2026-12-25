@@ -72,7 +72,8 @@ docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/oswatcher/graph
 docker compose up -d api
 ```
 
-This pulls the latest image and recreates the container if the image changed. Neo4j keeps running.
+This pulls the latest image and recreates the container if the image changed. It also pulls the Neo4j
+procedures image; if that one changed, Neo4j restarts to load it.
 
 **Note:** The OSWatcher images on GHCR are public and can be pulled anonymously. If you are deploying images from a private registry, authenticate first with `docker login ghcr.io` using a PAT with `read:packages` scope.
 
