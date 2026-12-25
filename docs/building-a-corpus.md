@@ -30,7 +30,9 @@ variables control it:
 | `SEED_DB_VERSION` | Version recorded after loading; the same version is never loaded twice. Change it to load a refreshed dump |
 
 **Changing `SEED_DB_VERSION` on a seeded database replaces the whole database**, including captures
-you added to it or a backup you restored over it.
+you added to it. A database restored with `scripts/restore-*.sh` is never replaced. To go back to the
+published corpus, run `docker compose down`, then `docker volume rm oswatcher_neo4j_data`, which deletes
+the restored database.
 
 ## What it costs
 

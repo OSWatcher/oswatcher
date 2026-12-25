@@ -91,8 +91,7 @@ Run from the repository root. The last argument is the stack, `prod` (default) o
 ./scripts/restore-backup-offline.sh <file.dump>       # overwrites the database with a neo4j-admin dump
 ```
 
-The restores' final `cypher-shell` check passes no credentials, so it cannot log in to an authenticated
-server. `restore-backup-offline.sh` loads with `neo4j/neo4j-admin:latest`, not the server's 5.26.
+`db-seed` never overwrites a restored database, even when `SEED_DB_VERSION` changes.
 
 ## Sibling repositories
 
