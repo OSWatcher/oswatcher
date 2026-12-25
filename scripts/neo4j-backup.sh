@@ -16,6 +16,8 @@ BACKUP_FILE="$BACKUP_DIR/neo4j-data-$TIMESTAMP.tar.gz"
 
 mkdir -p "$BACKUP_DIR"
 
+trap 'echo "Backup failed, restarting Neo4j..."; rm -f "$BACKUP_FILE.partial"; $COMPOSE_CMD start neo4j' EXIT
+
 echo "Stopping Neo4j..."
 $COMPOSE_CMD stop neo4j
 
@@ -23,7 +25,9 @@ echo "Creating backup: $BACKUP_FILE"
 docker run --rm \
     -v oswatcher_neo4j_data:/data:ro \
     -v "$(pwd)/$BACKUP_DIR":/backup \
-    alpine tar czf "/backup/$(basename "$BACKUP_FILE")" -C /data .
+    alpine tar czf "/backup/$(basename "$BACKUP_FILE").partial" -C /data .
+mv "$BACKUP_FILE.partial" "$BACKUP_FILE"
+trap - EXIT
 
 echo "Starting Neo4j..."
 $COMPOSE_CMD start neo4j
