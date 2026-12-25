@@ -176,7 +176,7 @@ installation media instead of downloading it, follow
 | [oswatcher-procedures](https://github.com/OSWatcher/oswatcher-procedures) | User-defined Neo4j procedures, chiefly recursive tree diffing, shipped as a JAR. |
 | [osw-builder](https://github.com/OSWatcher/osw-builder) | The capture pipeline: ISO to booted VM to captured graph, with optional update chains. |
 | [packer-templates](https://github.com/OSWatcher/packer-templates) | Packer templates for the OS images osw-builder builds. |
-| [pywinupdate](https://github.com/OSWatcher/pywinupdate) | Standalone CLI that installs Windows updates over WinRM. Not part of the pipeline: osw-builder installs updates itself. |
+| [pywinupdate](https://github.com/OSWatcher/pywinupdate) | Archived. Standalone CLI that installs Windows updates over WinRM; osw-builder installs updates itself. |
 | [graphql-api](https://github.com/OSWatcher/graphql-api) | GraphQL API over the graph. |
 | [frontend](https://github.com/OSWatcher/frontend) | Vue 3 web interface. |
 
