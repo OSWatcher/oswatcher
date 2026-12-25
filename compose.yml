@@ -8,9 +8,6 @@ services:
       NEO4J_PLUGINS: '["apoc"]'
       # https://neo4j.com/docs/operations-manual/current/configuration/configuration-settings/#config_server.memory.heap.max_size
       # NEO4J_server_memory_heap_max__size: ${HEAP_MAXSIZE}
-      # https://neo4j.com/docs/operations-manual/current/configuration/configuration-settings/#config_dbms.memory.transaction.total.max
-      # 0: unlimited
-      NEO4J_dbms_memory_transaction_total_max: 0
       # avoid 'neo4j is already running' issues - use tmpfs instead of /run
       # https://github.com/neo4j/neo4j/issues/12908#issuecomment-1643308694
       # https://neo4j.com/docs/operations-manual/current/configuration/configuration-settings/#config_server.bolt.thread_pool_max_size
