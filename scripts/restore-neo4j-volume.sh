@@ -22,6 +22,9 @@ if [ ! -f "$BACKUP_FILE" ]; then
     exit 1
 fi
 
+echo "Checking $BACKUP_FILE..."
+gzip -t "$BACKUP_FILE"
+
 echo "Stopping Neo4j..."
 $COMPOSE_CMD stop neo4j
 
@@ -29,15 +32,12 @@ echo "Restoring from $BACKUP_FILE..."
 docker run --rm \
     -v oswatcher_neo4j_data:/data \
     -v "$(realpath "$BACKUP_FILE")":/backup/neo4j-data.tar.gz:ro \
-    alpine sh -c "rm -rf /data/* && tar xzf /backup/neo4j-data.tar.gz -C /data"
+    alpine sh -c "rm -rf /data/* && tar xzf /backup/neo4j-data.tar.gz -C /data && echo restored > /data/.oswatcher-seed-version"
 
 echo "Starting Neo4j..."
-$COMPOSE_CMD start neo4j
-
-echo "Waiting for Neo4j to start..."
-sleep 10
+$COMPOSE_CMD up -d --wait neo4j
 
 echo "Verifying restore..."
-$COMPOSE_CMD exec neo4j cypher-shell "MATCH (n) RETURN count(n)"
+$COMPOSE_CMD exec -T neo4j sh -c 'cypher-shell -u "${NEO4J_AUTH%%/*}" -p "${NEO4J_AUTH#*/}" "MATCH (n) RETURN count(n)"'
 
 echo "Restore completed!"

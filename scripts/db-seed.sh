@@ -28,6 +28,12 @@ if [ "$SEED_DB" != "true" ] || [ -z "$SEED_DB_URL" ]; then
     exit 0
 fi
 
+# Written by scripts/restore-*.sh
+if [ -f "$MARKER" ] && [ "$(cat "$MARKER")" = "restored" ]; then
+    log "database restored from a backup; leaving it untouched"
+    exit 0
+fi
+
 if [ -f "$MARKER" ] && [ "$(cat "$MARKER")" = "$SEED_DB_VERSION" ]; then
     log "already seeded with version '$SEED_DB_VERSION'; nothing to do"
     exit 0
