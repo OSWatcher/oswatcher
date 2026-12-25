@@ -18,8 +18,7 @@ services:
     build:
       context: ../graphql-api
     environment:
-      DEBUG: ${NEO4J_GRAPHQL_DEBUG_LVL}
-      DIFF_DATE_LIMIT_YEAR: 2030
+      DEBUG: ${NEO4J_GRAPHQL_DEBUG_LVL:-}
     labels:
       - "traefik.http.routers.api.rule=Host(`api.localhost`)"
 
@@ -49,4 +48,4 @@ services:
     environment:
       VITE_OSWATCHER_API_URI: "http://localhost:4000/"
     ports:
-      - "5173:8080"
+      - "${BIND_ADDRESS:-0.0.0.0}:5173:8080"

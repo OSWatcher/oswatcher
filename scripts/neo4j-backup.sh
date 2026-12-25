@@ -4,12 +4,11 @@
 # Creates a compressed tar of the neo4j_data Docker volume.
 # Neo4j must be stopped for a clean copy.
 #
-# Usage (on prod): ./scripts/neo4j-backup.sh prod
-# Usage (on dev):  ./scripts/neo4j-backup.sh dev
+# Usage: ./scripts/neo4j-backup.sh [prod|dev]   (default: prod)
 
 set -eu
 
-PROD_DEV="${1:-dev}"
+PROD_DEV="${1:-prod}"
 COMPOSE_CMD="docker compose -f compose.yml -f compose.${PROD_DEV}.yml"
 BACKUP_DIR="backups"
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")

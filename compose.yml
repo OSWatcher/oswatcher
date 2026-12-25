@@ -67,6 +67,9 @@ services:
     command: server /data --console-address ":9001"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      # minio-init and api wait for the first passing probe
+      start_period: 30s
+      start_interval: 2s
       interval: 1m
       timeout: 20s
       retries: 3
