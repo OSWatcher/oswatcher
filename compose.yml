@@ -1,6 +1,8 @@
 services:
   neo4j:
     image: neo4j:${NEO4J_VERSION}
+    # a stop after heavy writes takes longer than Docker's default 10 s before SIGKILL
+    stop_grace_period: 2m
     environment:
       NEO4J_AUTH: ${NEO4J_AUTH}
       NEO4J_PLUGINS: '["apoc"]'
