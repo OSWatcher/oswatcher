@@ -54,8 +54,16 @@ echo "$SEED_DB_VERSION" > "$DUMP_VERSION"
 log "downloading corpus dump from $SEED_DB_URL"
 wget -c --tries=5 --retry-connrefused --waitretry=10 -O "$DUMP" "$SEED_DB_URL"
 
+# Written before the load: if it is interrupted, the next run must reload instead of
+# mistaking the partial store for a database it did not seed.
+echo "loading $SEED_DB_VERSION" > "$MARKER"
+
 log "loading dump into database 'neo4j' (this can take a few minutes)"
-neo4j-admin database load neo4j --from-path=/seed --overwrite-destination --verbose
+if ! neo4j-admin database load neo4j --from-path=/seed --overwrite-destination --verbose; then
+    log "ERROR: load failed; discarding the cached dump so that the next run downloads it again"
+    rm -f "$DUMP"
+    exit 1
+fi
 
 echo "$SEED_DB_VERSION" > "$MARKER"
 log "seed complete (version '$SEED_DB_VERSION')"
