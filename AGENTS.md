@@ -21,7 +21,6 @@ docker compose down          # ~40 s, keeps the data
 
 - The first `up -d` blocks ~4 min: 2.57 GB download, then load (~15 GB on disk). Use a long timeout.
 - Seeding progress: `docker compose logs --tail 3 db-seed`. **Always tail**: the first boot writes ~50,000 lines.
-- Neo4j stays `health: starting` for ~1 min while it already answers queries. Do not wait for `healthy`.
 
 ## Dev stack (API, frontend and procedures built from `../`)
 

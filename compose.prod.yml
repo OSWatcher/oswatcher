@@ -10,6 +10,7 @@ services:
     depends_on:
       procedure-init:
         condition: service_completed_successfully
+        restart: true # Neo4j loads plugins only at startup
     environment:
       # Existing server defaults; the committed .env supplies smaller local values.
       NEO4J_server_memory_heap_initial__size: ${NEO4J_HEAP_INITIAL_SIZE:-4600m}
