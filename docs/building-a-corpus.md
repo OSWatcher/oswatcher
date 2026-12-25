@@ -53,7 +53,8 @@ osw-builder writes through neogit, which reads its connection settings from envi
 
 **Neo4j:** the default, `bolt://localhost:7687` without credentials, already matches this stack. For
 another instance, set `NEOGIT_NEO4J__HOST`, `NEOGIT_NEO4J__PORT`, `NEOGIT_NEO4J__USER` and
-`NEOGIT_NEO4J__PASSWORD`.
+`NEOGIT_NEO4J__PASSWORD`. This stack's Neo4j and MinIO ports accept only local connections: to capture from
+another host, set [`INTERNAL_BIND_ADDRESS`](deployment.md#initial-server-setup) on the server.
 
 **MinIO (optional):** by default neogit stores file contents on the local filesystem, where the API
 cannot read them. To serve them through the API and frontend, write them to this stack's MinIO:
