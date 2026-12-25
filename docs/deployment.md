@@ -14,7 +14,7 @@ expose an instance, edit `.env`:
 | `DOMAIN` | your domain; Traefik routes `DOMAIN`, `api.DOMAIN` and `storage.DOMAIN` |
 | `HTTP_SCHEME` | `https`. The frontend then calls the API at `https://api.DOMAIN` |
 | `BIND_ADDRESS` | the interface you intend to expose; applies to Traefik (ports 80 and 443) |
-| `INTERNAL_BIND_ADDRESS` | leave unset: Neo4j (7474, 7687), MinIO (9000, 9001) and the API's direct port (4000) then listen on `127.0.0.1` only. Set it to a private interface if osw-builder writes from another host |
+| `INTERNAL_BIND_ADDRESS` | leave unset: Neo4j (7474, 7687) and MinIO (9000, 9001) then listen on `127.0.0.1` only. Set it to a private interface if osw-builder writes from another host |
 | `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` | your own credentials. The production overlay refuses only the password `minioadmin`: it **accepts** the public `oswatcher-local` from the committed `.env` |
 | `MINIO_SECRET_KEY` | your own secret for the read-only download user. Set it before the first `up -d`: `minio-init` does not update an existing user |
 | `NEO4J_AUTH` | `neo4j/<strong-password>`, and set `NEO4J_USER` / `NEO4J_PASSWORD` to match |
@@ -27,6 +27,8 @@ Then:
 - Plan for TLS. With `HTTP_SCHEME=https`, Traefik serves its default self-signed certificate. The
   production overlay has no setting for a trusted one, neither certificate files nor automatic
   issuance: you have to add that to the Traefik configuration yourself.
+- Use Docker Engine 28 or later. On older versions, hosts on the same network segment can
+  [reach ports published on `127.0.0.1`](https://docs.docker.com/engine/network/port-publishing/).
 - If you set `INTERNAL_BIND_ADDRESS`, never use a public interface: Docker's published ports bypass
   `ufw` rules.
 

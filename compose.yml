@@ -101,7 +101,7 @@ services:
       minio-init:
         condition: service_completed_successfully
     ports:
-      - "${INTERNAL_BIND_ADDRESS:-127.0.0.1}:4000:4000"
+      - "127.0.0.1:4000:4000" # remote clients go through Traefik
     environment:
       NEO4J_USER: ${NEO4J_USER}
       NEO4J_PASSWORD: ${NEO4J_PASSWORD}
