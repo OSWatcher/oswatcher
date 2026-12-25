@@ -14,8 +14,8 @@ services:
       # increase default thread pool size to avoid starvation
       NEO4J_server_bolt_thread__pool__max__size: 800
     ports:
-      - "${BIND_ADDRESS:-0.0.0.0}:7474:7474" # HTTP
-      - "${BIND_ADDRESS:-0.0.0.0}:7687:7687" # Bolt
+      - "${INTERNAL_BIND_ADDRESS:-127.0.0.1}:7474:7474" # HTTP
+      - "${INTERNAL_BIND_ADDRESS:-127.0.0.1}:7687:7687" # Bolt
     volumes:
       - neo4j_data:/data
       - procedure_plugin:/plugins
@@ -55,8 +55,8 @@ services:
     # pgsty/* is a community-maintained fork on Docker Hub that pulls without login.
     image: pgsty/minio:${MINIO_VERSION}
     ports:
-      - "${BIND_ADDRESS:-0.0.0.0}:9000:9000" # S3 API
-      - "${BIND_ADDRESS:-0.0.0.0}:9001:9001" # Web console
+      - "${INTERNAL_BIND_ADDRESS:-127.0.0.1}:9000:9000" # S3 API
+      - "${INTERNAL_BIND_ADDRESS:-127.0.0.1}:9001:9001" # Web console
     volumes:
       - minio_data:/data
     labels:
@@ -101,7 +101,7 @@ services:
       minio-init:
         condition: service_completed_successfully
     ports:
-      - "${BIND_ADDRESS:-0.0.0.0}:4000:4000"
+      - "127.0.0.1:4000:4000" # remote clients go through Traefik
     environment:
       NEO4J_USER: ${NEO4J_USER}
       NEO4J_PASSWORD: ${NEO4J_PASSWORD}
