@@ -51,18 +51,19 @@ docker compose up -d
 ```
 
 There's nothing to configure: no passwords, no domain. On the first start the stack downloads
-the corpus (a Neo4j dump, ~2.4 GB) and loads it before the database comes up. This happens once;
-later starts are instant.
+the corpus (a Neo4j dump, ~2.4 GB) and loads it before the database comes up. `up -d` returns when
+that is done, in about four minutes on a fast connection, and the stack then uses about 15 GB of
+disk. This happens once; later starts take a few seconds.
 
 | Service | URL |
 |---------|-----|
 | Web UI (browse a branch, pick two commits, compare) | <http://localhost> |
 | Neo4j browser (Cypher, no login) | <http://localhost:7474> |
-| GraphQL API | <http://localhost:4000/graphql> |
-| MinIO console | <http://localhost:9001> |
+| GraphQL API | <http://localhost:4000/graphql> or <http://api.localhost/graphql> |
+| MinIO console (login `minioadmin` / `oswatcher-local`) | <http://localhost:9001> |
 
 Stop it with `docker compose down`. **Never run `docker compose down -v`**: that deletes the
-volumes holding the database.
+volumes holding the database and the downloaded dump.
 
 ## Try these first
 
@@ -79,6 +80,8 @@ WHERE toLower(w.name) = 'windows' AND toLower(s.name) = 'system32'
 RETURN f.offset AS offset, collect(b.name) AS builds
 ORDER BY offset
 ```
+
+Neo4j returns the offsets in decimal; in hexadecimal they are:
 
 | Offset | Builds |
 |--------|--------|
@@ -161,8 +164,8 @@ flowchart LR
 ```
 
 This repository is the entry point and runs the stack. To build the corpus yourself from
-installation media instead of downloading it, set `SEED_DB=false` in [`.env`](.env) before the
-first `up -d` and follow [docs/building-a-corpus.md](docs/building-a-corpus.md).
+installation media instead of downloading it, follow
+[docs/building-a-corpus.md](docs/building-a-corpus.md).
 
 <details>
 <summary><b>All repositories</b></summary>
@@ -194,7 +197,8 @@ of the current toolchain. The original single-repo framework is preserved at the
 | [docs/architecture.md](docs/architecture.md) | How the pieces fit together |
 | [docs/development.md](docs/development.md) | Running the API, frontend and procedures from source |
 | [docs/building-a-corpus.md](docs/building-a-corpus.md) | Filling the graph with osw-builder |
-| [docs/deployment.md](docs/deployment.md) | Running on a server: domain, TLS, backups, rollback |
+| [docs/deployment.md](docs/deployment.md) | Running on a server: domain, TLS, updates, rollback |
+| [AGENTS.md](AGENTS.md) | Operating the stack: commands, expected timings, smoke tests, gotchas, backups |
 
 Issues and questions go here for anything cross-cutting, or on the specific repository for
 anything scoped to it. See [CONTRIBUTING](https://github.com/OSWatcher/.github/blob/main/CONTRIBUTING.md);

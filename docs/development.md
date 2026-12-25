@@ -1,8 +1,8 @@
 # Development
 
 Development mode builds the API, frontend and Neo4j procedures from local checkouts instead of
-pulling published images. It authenticates against nothing, so this is the mode for evaluating
-or hacking on the services.
+pulling published images. Use it to work on the services; to evaluate OSWatcher, the
+[quickstart](../README.md#quickstart) needs no build.
 
 ## Set up
 
@@ -19,18 +19,18 @@ cd oswatcher
 docker compose -f compose.yml -f compose.dev.yml up -d --build
 ```
 
-The two `-f` flags are required. `compose.yml` is a base layer that is not runnable alone, and
-the committed `.env` selects the production overlay by default; the explicit flags override that
-selection for development.
+The first build can take more than 30 minutes. Both `-f` flags are required on every command, see
+[Compose file layout](architecture.md#compose-file-layout). If the default stack is running, stop it
+first: both use the same ports and volumes.
 
 ## Endpoints
 
 | Service | URL |
 |---------|-----|
 | Frontend | <http://localhost:5173> |
-| API | <http://api.localhost> (via Traefik) or <http://localhost:4000> |
-| Neo4j browser | <http://localhost:7474> |
-| MinIO console | <http://localhost:9001> |
+| GraphQL API | <http://localhost:4000/graphql> |
+
+Neo4j and MinIO are at the same addresses as in the [quickstart](../README.md#quickstart).
 
 ## Smoke test
 
@@ -38,13 +38,23 @@ selection for development.
 curl -s -X POST http://localhost:4000/graphql \
   -H 'Content-Type: application/json' \
   -d '{"query":"{ branches { name } }"}'
-# {"data":{"branches":[{"name":"win95"},{"name":"winxp-sp3"}, ...]}}
+# {"data":{"branches":[{"name":"windows"},{"name":"win11-22h2-22621.384"}, ...]}}
 ```
 
-Dev mode seeds the ready-to-use corpus on first boot too, like the default stack. Set
-`SEED_DB=false` in [`.env`](../.env) to skip the ~2.4 GB download and work against an empty
-graph, then fill it with [osw-builder](https://github.com/OSWatcher/osw-builder); see
-[building-a-corpus.md](building-a-corpus.md).
+Dev mode seeds the corpus on first boot too, like the default stack. To work against an empty graph,
+see [Seeding](building-a-corpus.md#seeding).
+
+## API debug logs
+
+`NEO4J_GRAPHQL_DEBUG_LVL` sets the API's `DEBUG` variable (the `debug` package). To log the Cypher
+generated for each GraphQL query:
+
+```bash
+NEO4J_GRAPHQL_DEBUG_LVL='@neo4j/graphql:*' docker compose -f compose.yml -f compose.dev.yml up -d api
+docker compose -f compose.yml -f compose.dev.yml logs --tail 20 api
+```
+
+The API's own logger uses the `graphql-api:*` namespaces (`src/lib/logger.ts`), but no code calls it yet.
 
 ## What dev mode changes
 
@@ -52,10 +62,10 @@ graph, then fill it with [osw-builder](https://github.com/OSWatcher/osw-builder)
 - **Neo4j procedures** build from `../oswatcher-procedures` via the `procedure-builder` service
   rather than being pulled from GHCR.
 - **Neo4j** runs with verbose query logging and APOC file export enabled.
-- **Traefik** serves a self-signed certificate from `certs/` and exposes its dashboard
-  (`--api.insecure=true`).
-- The frontend is published on host port **5173** and points at the API's published port 4000,
-  because `http://api` is a container-internal name the browser cannot resolve.
+- **Traefik** routes only the API, at <https://api.localhost>, and does not serve the frontend. It reads
+  `certs/cert.pem` and `certs/key.pem`; these are not in the repository, and without them it logs an
+  error and serves its default self-signed certificate.
+- The frontend is published on host port **5173** and calls the API on port 4000 directly.
 
 ## Stopping
 
@@ -63,4 +73,4 @@ graph, then fill it with [osw-builder](https://github.com/OSWatcher/osw-builder)
 docker compose -f compose.yml -f compose.dev.yml down
 ```
 
-Never pass `-v`: it deletes the `neo4j_data` and `minio_data` volumes.
+Never pass `-v`: it deletes the data, as in the [quickstart](../README.md#quickstart).

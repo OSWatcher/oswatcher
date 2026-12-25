@@ -2,8 +2,7 @@
 
 This document covers running OSWatcher on a server and updating it afterwards. The same
 production overlay (`compose.prod.yml`) runs locally or on a server; the difference is entirely
-in `.env`. The committed `.env` selects the overlay for plain `docker compose` commands;
-explicit `-f` commands also work with older `.env` files.
+in `.env`, which also selects the overlay for plain `docker compose` commands.
 
 ## Initial server setup
 
@@ -13,9 +12,10 @@ expose an instance, edit `.env`:
 | Variable | Server value |
 |----------|--------------|
 | `DOMAIN` | your domain; Traefik routes `DOMAIN`, `api.DOMAIN` and `storage.DOMAIN` |
-| `HTTP_SCHEME` | `https` |
+| `HTTP_SCHEME` | `https`. The frontend then calls the API at `https://api.DOMAIN` |
 | `BIND_ADDRESS` | the interface you intend to expose (applies to **all** published ports, database and storage included) |
-| `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` | non-default credentials (the production overlay refuses to start with the default password) |
+| `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` | your own credentials. The production overlay refuses only the password `minioadmin`: it **accepts** the public `oswatcher-local` from the committed `.env` |
+| `MINIO_SECRET_KEY` | your own secret for the read-only download user. Set it before the first `up -d`: `minio-init` does not update an existing user |
 | `NEO4J_AUTH` | `neo4j/<strong-password>`, and set `NEO4J_USER` / `NEO4J_PASSWORD` to match |
 | `NEO4J_HEAP_INITIAL_SIZE`, `NEO4J_HEAP_MAX_SIZE`, `NEO4J_PAGECACHE_SIZE` | size for your corpus; the committed values suit local evaluation only |
 | `SEED_DB` | `false` if you will restore your own backup or build your own corpus; leave `true` to bootstrap the server from the published dump on first `up -d` |
@@ -23,8 +23,9 @@ expose an instance, edit `.env`:
 Then:
 
 - Point DNS for `DOMAIN`, `api.DOMAIN` and `storage.DOMAIN` at the server.
-- Provision a trusted TLS certificate. Certificate issuance is **not** automated by this
-  repository; without one, Traefik serves its default self-signed certificate.
+- Plan for TLS. With `HTTP_SCHEME=https`, Traefik serves its default self-signed certificate. The
+  production overlay has no setting for a trusted one, neither certificate files nor automatic
+  issuance: you have to add that to the Traefik configuration yourself.
 - Restrict the database and storage ports through your firewall. `BIND_ADDRESS` alone is not a
   substitute when the proxy is public.
 
@@ -32,11 +33,7 @@ Then:
 docker compose up -d
 ```
 
-If an existing `.env` does not set `COMPOSE_FILE`, use the explicit equivalent:
-
-```bash
-docker compose -f compose.yml -f compose.prod.yml up -d
-```
+If your `.env` predates `COMPOSE_FILE`, add that line from the committed [`.env`](../.env).
 
 ## Prerequisites for updates
 
@@ -59,22 +56,27 @@ ssh <your-server>
 cd ~/oswatcher
 ```
 
-### Step 3: Pull and Recreate the API Container
+### Step 3: Record the Current Image
+
+The API and frontend images are published only as `:latest`, so note the digest you are running. It is
+what you need to [roll back](#rollback-procedure).
 
 ```bash
-docker compose -f compose.yml -f compose.prod.yml up -d --force-recreate api
+docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/oswatcher/graphql-api:latest
+# ghcr.io/oswatcher/graphql-api@sha256:...
 ```
 
-**What this does:**
-- `compose.yml` - Base configuration
-- `compose.prod.yml` - Production overrides
-- `up -d` - Start containers in detached mode
-- `--force-recreate` - Force recreation even if configuration hasn't changed
-- `api` - Target only the API service (leaves Neo4j running)
+### Step 4: Pull and Recreate the API Container
+
+```bash
+docker compose up -d api
+```
+
+This pulls the latest image and recreates the container if the image changed. Neo4j keeps running.
 
 **Note:** The OSWatcher images on GHCR are public and can be pulled anonymously. If you are deploying images from a private registry, authenticate first with `docker login ghcr.io` using a PAT with `read:packages` scope.
 
-### Step 4: Verify Deployment
+### Step 5: Verify Deployment
 
 ```bash
 # Check container status
@@ -83,34 +85,30 @@ docker compose ps
 # View API logs
 docker compose logs -f api
 
-# Test API health endpoint (if available)
-curl http://localhost:4000/health
+# Query the API
+curl -s http://localhost:4000/graphql -H 'Content-Type: application/json' \
+  -d '{"query":"{ branches { name } }"}'
 ```
 
 ## Deployment Procedure: Frontend
 
-The frontend uses the public `ghcr.io/oswatcher/frontend:latest` image. Its entrypoint applies
-`VITE_OSWATCHER_API_URI` at container start, using `<HTTP_SCHEME>://api.<DOMAIN>` from the production configuration (HTTPS if unset).
+Same procedure with the `ghcr.io/oswatcher/frontend:latest` image:
 
 ```bash
-docker compose -f compose.yml -f compose.prod.yml up -d --pull always frontend
+docker compose up -d frontend
 ```
-
-`--pull always` fetches the latest published image before recreating the frontend.
 
 ## Rollback Procedure
 
-If the deployment fails or introduces issues:
+In `compose.prod.yml`, replace the service's `:latest` image with the digest you recorded before the
+update:
 
-```bash
-# View available image tags
-docker images ghcr.io/oswatcher/graphql-api
-
-# Rollback to previous version
-docker compose -f compose.yml -f compose.prod.yml down api
-# Edit compose.prod.yml to specify previous image tag
-docker compose -f compose.yml -f compose.prod.yml up -d api
+```yaml
+  api:
+    image: ghcr.io/oswatcher/graphql-api@sha256:<digest>
 ```
+
+Then run `docker compose up -d api`. Restore `:latest` to follow updates again.
 
 ## Troubleshooting
 
@@ -156,25 +154,21 @@ docker compose exec api nc -zv neo4j 7687
 
 ## Best Practices
 
-1. **Always test in development first:**
-   ```bash
-   docker compose -f compose.yml -f compose.dev.yml up --build
-   ```
+1. **Always test in development first:** see [development.md](development.md).
 
 2. **Monitor logs during deployment:**
    ```bash
    docker compose logs -f api
    ```
 
-3. **Use specific image tags (not `latest`):**
-   - Edit `compose.prod.yml` to pin versions
-   - Example: `ghcr.io/oswatcher/graphql-api:v1.2.3`
+3. **Pin images by digest** if updates must never arrive unplanned: every `up -d` pulls `:latest`. The
+   syntax is the one used for [rollback](#rollback-procedure).
 
 4. **Backup before major updates:**
-   - See `scripts/neo4j-backup.sh` and `scripts/minio-backup.sh`
+   - See [Backup and restore](../AGENTS.md#backup-and-restore)
 
 ## Related Documentation
 
 - [Docker Compose Configuration](../compose.yml)
 - [Production Configuration](../compose.prod.yml)
-- [Ansible Automation](../ansible/README.md)
+- [Ansible](../ansible/README.md): CI runners for osw-builder, not this stack

@@ -2,11 +2,11 @@
 
 # Offline Neo4j restore with docker compose
 BACKUP_FILE="$1"
-PROD_DEV="${2:-dev}"
+PROD_DEV="${2:-prod}"
 COMPOSE_CMD="docker compose -f compose.yml -f compose.${PROD_DEV}.yml"
 
 if [ -z "$BACKUP_FILE" ]; then
-    echo "Usage: $0 <backup_file>"
+    echo "Usage: $0 <backup_file> [prod|dev]   (default: prod)"
     echo "Example: $0 neo4j-backup.dump"
     exit 1
 fi
