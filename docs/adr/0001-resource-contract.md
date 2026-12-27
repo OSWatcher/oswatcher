@@ -58,6 +58,10 @@ unique constraint on `name`. The read side loads all of them at start and never 
 - An edge whose `from` is not a kind of the same manifest is an **entry point**: it attaches the
   resource to a node owned by someone else (today always `Blob`). Entry points carry `display`
   (`tree`, `table`, or the name of a custom renderer such as `struct`) and a `title`.
+- An entry point without `display` is an **attribute** of the node it attaches to (a MIME type): it
+  is shown on that node and never listed as a browsable resource.
+- Rules every reader enforces: a pair of kinds is linked by at most one relationship type; an
+  entry-point relationship type belongs to one manifest; at most one entry point starts at `Commit`.
 
 The manifests of the existing corpus are in [`manifests/`](manifests/). They are normative: the code
 that owns a manifest must emit exactly that JSON (key order aside).
@@ -92,9 +96,11 @@ class Extractor(Protocol):
 
 One generic **persister** turns the item stream into rows `(parent kind, parent hash, rel, name, child
 kind, child hash, child props)` and writes them in batches, one `UNWIND ... MERGE` per
-`(parent kind, rel, child kind)`. Labels and relationship types come from the manifest only. Rows are
-idempotent, so batches need no shared transaction; the entry-point edges and the run record are
-written last, in one transaction, which makes an extraction atomic for readers.
+`(parent kind, rel, child kind)`. Labels and relationship types come from the manifest only. Nodes
+are written before the edges that reference them, so an interrupted run never leaves a node without
+its properties. Rows are idempotent, so batches need no shared transaction; the entry-point edges and
+the run record are written last, in one transaction, which makes an extraction atomic for readers.
+Extracting a blob again (a version bump, `--force`) replaces its previous entry-point edges.
 
 One generic **runner**: for a commit, walk the tree once, give each extractor the blobs its `select`
 matches, skip the recorded ones, extract, persist, record.
@@ -160,7 +166,10 @@ API rules:
 
 - No resource label or relationship type appears in API or frontend source. They come from the
   manifests, and anything interpolated into Cypher is checked against them.
-- The diff procedure recurses on any node that has named children; it has no label list.
+- The diff procedure recurses on any node that has named children; it has no label list. It reads
+  the manifests to know the entry points, which it follows only when the diff starts on the node
+  they attach to. **A graph without manifests is therefore unsafe**: a filesystem diff would enter
+  every changed binary. Manifests must be installed before the new JAR or API is deployed.
 - The frontend picks a renderer from the entry point's `display`. A custom renderer is registered
   under a display name; nothing else is per kind.
 - The URL is the only source of view state.
@@ -176,6 +185,14 @@ the catalogue, not in code. Extractors select by path pattern or MIME type.
 The three Python repositories stay separate. On `next` they depend on each other by path
 (`../neogit`, `../oswatcher-plugins`), so one change needs no release. Merging them into one
 workspace is deferred until the contract has proven itself: it would only move files.
+
+## Findings so far
+
+- `neogit fsck --kind Tree` on the published corpus: 821 of 718,902 trees (0.11%, in 73 commits) do
+  not match their own hash rule. 815 are a symlink to a directory sorted as a directory but stored
+  as a blob; 5 are a directory sorted as a file; 1 is unexplained. One directory content exists
+  under two hashes, which yields a false diff.
+- A Debian cloud image is captured in 21 s without a VM (Debian 11 and 12 share 6,055 blob hashes).
 
 ## Consequences
 
