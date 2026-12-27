@@ -1,0 +1,10 @@
+{
+  "name": "strings",
+  "version": 1,
+  "kinds": {
+    "BinString": {"props": {"text": {"type": "string"}}}
+  },
+  "edges": [
+    {"from": "Blob", "rel": "HAS_STRING", "to": "BinString", "display": "table", "title": "Strings"}
+  ]
+}

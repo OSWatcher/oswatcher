@@ -1,0 +1,10 @@
+{
+  "name": "polkit",
+  "version": 1,
+  "kinds": {
+    "PolkitAction": {"props": {"action": {"type": "string"}, "allow_any": {"type": "string"}, "allow_inactive": {"type": "string"}, "allow_active": {"type": "string"}, "exec_path": {"type": "string"}, "vendor": {"type": "string"}}}
+  },
+  "edges": [
+    {"from": "Blob", "rel": "HAS_POLKIT_ACTION", "to": "PolkitAction", "display": "table", "title": "Polkit actions"}
+  ]
+}

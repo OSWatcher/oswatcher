@@ -1,0 +1,14 @@
+{
+  "name": "dbus",
+  "version": 1,
+  "kinds": {
+    "DbusService": {"props": {"bus_name": {"type": "string"}, "exec": {"type": "string"}, "user": {"type": "string"}, "systemd_service": {"type": "string"}}},
+    "DbusPolicy": {"props": {}},
+    "DbusRule": {"props": {"rule": {"type": "string"}, "position": {"type": "int"}, "effect": {"type": "string"}, "own": {"type": "string"}, "send_destination": {"type": "string"}, "send_interface": {"type": "string"}, "send_member": {"type": "string"}, "receive_sender": {"type": "string"}}}
+  },
+  "edges": [
+    {"from": "Blob", "rel": "HAS_DBUS_SERVICE", "to": "DbusService", "display": "table", "title": "D-Bus system services"},
+    {"from": "Blob", "rel": "HAS_DBUS_POLICY", "to": "DbusPolicy", "display": "tree", "title": "D-Bus policy"},
+    {"from": "DbusPolicy", "rel": "HAS_DBUS_RULE", "to": "DbusRule"}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "kmod",
+  "version": 1,
+  "kinds": {
+    "KmodAliasClass": {"props": {}},
+    "KmodAlias": {"props": {"alias": {"type": "string"}, "module": {"type": "string"}}},
+    "ModprobeRule": {"props": {"command": {"type": "string"}, "target": {"type": "string"}, "args": {"type": "string"}}}
+  },
+  "edges": [
+    {"from": "Blob", "rel": "HAS_KMOD_ALIASES", "to": "KmodAliasClass", "display": "tree", "title": "Module aliases"},
+    {"from": "KmodAliasClass", "rel": "HAS_KMOD_ALIAS", "to": "KmodAlias"},
+    {"from": "Blob", "rel": "HAS_MODPROBE_RULE", "to": "ModprobeRule", "display": "table", "title": "Modprobe rules"}
+  ]
+}

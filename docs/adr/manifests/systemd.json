@@ -1,0 +1,12 @@
+{
+  "name": "systemd",
+  "version": 1,
+  "kinds": {
+    "UnitSection": {"props": {}},
+    "UnitDirective": {"props": {"key": {"type": "string"}, "value": {"type": "string"}}}
+  },
+  "edges": [
+    {"from": "Blob", "rel": "HAS_UNIT_SECTION", "to": "UnitSection", "display": "tree", "title": "Unit"},
+    {"from": "UnitSection", "rel": "HAS_UNIT_DIRECTIVE", "to": "UnitDirective"}
+  ]
+}
