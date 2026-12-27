@@ -1,0 +1,13 @@
+{
+  "name": "winreg",
+  "version": 1,
+  "kinds": {
+    "WinRegKey": {"props": {}},
+    "WinRegValue": {"props": {"type": {"type": "string"}, "value": {"type": "string"}}}
+  },
+  "edges": [
+    {"from": "Blob", "rel": "HAS_WINREG", "to": "WinRegKey", "display": "tree", "title": "Registry"},
+    {"from": "WinRegKey", "rel": "HAS_CHILD", "to": "WinRegKey"},
+    {"from": "WinRegKey", "rel": "HAS_CHILD", "to": "WinRegValue"}
+  ]
+}

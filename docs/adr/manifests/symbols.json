@@ -1,0 +1,14 @@
+{
+  "name": "symbols",
+  "version": 1,
+  "kinds": {
+    "Symbol": {"props": {"address": {"type": "string", "format": "hex"}}},
+    "Struct": {"props": {"size": {"type": "int", "format": "hex"}, "kind": {"type": "string"}}},
+    "StructField": {"props": {"offset": {"type": "int", "format": "hex"}, "data_type": {"type": "string", "format": "json"}}}
+  },
+  "edges": [
+    {"from": "Blob", "rel": "HAS_SYMBOL", "to": "Symbol", "display": "table", "title": "Symbols"},
+    {"from": "Blob", "rel": "HAS_STRUCT", "to": "Struct", "display": "struct", "title": "Structs"},
+    {"from": "Struct", "rel": "HAS_FIELD", "to": "StructField"}
+  ]
+}

@@ -1,0 +1,185 @@
+# ADR 0001: one resource contract for every layer
+
+Status: experiment, on the `next` branch of every repository. Baseline: tag `v1.0.0`.
+
+## Problem
+
+Adding one resource kind (registry, structs, syscalls, ...) costs 23 hand edits in 6 repositories,
+because every layer names every label and relationship by hand. Cost grows as
+kinds × layers × OS families.
+
+## Decision
+
+A resource is described once, as data (a **manifest**). Every layer is generic over it.
+
+**Acceptance test of the whole experiment:** a resource kind that no read-side code names (the toy
+`ini` extractor of the fixture corpus) can be extracted, stored, diffed, browsed and searched through
+the API and the UI. Adding it touched one file.
+
+## The shape
+
+Everything that is stored is a node with a `hash`, reached through edges that carry a `name`:
+
+```
+(parent {hash}) -[:REL {name}]-> (child {hash, ...props})
+```
+
+That is already true of the corpus (filesystem, registry, structs, symbols), and it is all that
+`oswatcher.diffTreesRecursive` needs. Labels and relationship types stay as they are: **no existing
+node is rewritten**. The manifest only says which labels and relationship types exist.
+
+Not covered by manifests: the time axis (`Branch`, `Commit`, `TRACKS_COMMIT`, `HAS_PREVIOUS`,
+`OWNS_FILESYSTEM`), which is fixed, and `MimeType` (no hash, unnamed edge), which stays as it is.
+
+## Manifest
+
+One JSON document per extractor, stored in the graph as `(:Manifest {name, version, json})` with a
+unique constraint on `name`. The read side loads all of them at start and never names a label itself.
+
+```json
+{
+  "name": "winreg",
+  "version": 1,
+  "kinds": {
+    "WinRegKey":   {"props": {}},
+    "WinRegValue": {"props": {"type": {"type": "string"}, "value": {"type": "string"}}}
+  },
+  "edges": [
+    {"from": "Blob",      "rel": "HAS_WINREG", "to": "WinRegKey", "display": "tree", "title": "Registry"},
+    {"from": "WinRegKey", "rel": "HAS_CHILD",  "to": "WinRegKey"},
+    {"from": "WinRegKey", "rel": "HAS_CHILD",  "to": "WinRegValue"}
+  ]
+}
+```
+
+- `kinds`: node label → stored properties. Property spec: `type` is `string` or `int`; optional
+  `format` is `hex` or `json` (a display hint only).
+- `edges`: every allowed `(from) -[rel]-> (to)`. A kind with an outgoing edge is a container.
+- An edge whose `from` is not a kind of the same manifest is an **entry point**: it attaches the
+  resource to a node owned by someone else (today always `Blob`). Entry points carry `display`
+  (`tree`, `table`, or the name of a custom renderer such as `struct`) and a `title`.
+
+The manifests of the existing corpus are in [`manifests/`](manifests/). They are normative: the code
+that owns a manifest must emit exactly that JSON (key order aside).
+
+## Write side (Python, in `neogit.resource`)
+
+```python
+@frozen
+class Item:
+    kind: str                          # node label
+    name: str                          # edge name from its parent (or from the source blob)
+    props: Mapping[str, str | int] = {}   # stored on the node
+    content: str | bytes = b""         # hashed but not stored (e.g. a full value stored truncated)
+    children: Iterable["Item"] = ()    # may be a generator, consumed once
+
+class Source(Protocol):                # the blob being extracted
+    hash: str
+    path: PurePosixPath                # where the commit walk found it
+    def local_path(self) -> ContextManager[Path]: ...   # lazy download from object storage
+
+class Extractor(Protocol):
+    manifest: Manifest
+    select: Select                     # paths (case-insensitive globs) and/or MIME types
+    def extract(self, src: Source) -> Iterable[Item]: ...   # top-level items, attached to the blob
+```
+
+- An extractor has **no database access**. Tests call `extract` on a file and compare items.
+- `extract` raises `Unavailable` when an external input can never be had (no PDB on the symbol
+  server). Any other exception is a failure to retry.
+- Trees can be huge (a SOFTWARE hive has millions of keys): children are consumed lazily, hashed
+  post-order, and only the direct children of open containers stay in memory.
+
+One generic **persister** turns the item stream into rows `(parent kind, parent hash, rel, name, child
+kind, child hash, child props)` and writes them in batches, one `UNWIND ... MERGE` per
+`(parent kind, rel, child kind)`. Labels and relationship types come from the manifest only. Rows are
+idempotent, so batches need no shared transaction; the entry-point edges and the run record are
+written last, in one transaction, which makes an extraction atomic for readers.
+
+One generic **runner**: for a commit, walk the tree once, give each extractor the blobs its `select`
+matches, skip the recorded ones, extract, persist, record.
+
+### Run record
+
+Per source node and extractor, as a property on the source node:
+
+```
+(b:Blob).extracted_<extractor name> = <manifest version>      // done
+(b:Blob).extracted_<extractor name> = -<manifest version>     // Unavailable, do not retry
+```
+
+- A blob shared by 30 builds is extracted once.
+- Bumping the version re-runs exactly the stale blobs.
+- `PluginRun`, its one-property-per-plugin model and the neogit release per plugin go away.
+
+This replaces the "edge from the blob to the extraction root" considered earlier: symbols have
+thousands of roots per blob and an empty extraction has none, so an edge cannot carry the record.
+
+Limit: the record is keyed by blob hash, not by path. If the same bytes appear at a path where an
+extractor would name its top-level items differently, they keep the first name.
+
+### Hashes
+
+- **Existing kinds keep their hash function** (`Tree`, `WinRegKey`, `WinRegValue`, `Struct`,
+  `StructField`, `Symbol`). The extractor passes it as `Manifest.hashers[kind]`. Stored hashes must
+  not change: the port is checked against golden hashes taken from `master`.
+- **New kinds use hash v1**, kind-tagged SHA-256:
+
+```
+sha256( "v1\0" kind "\0" canonical_json(props) "\0" content "\0"
+        for each child sorted by (kind, name):  kind "\0" name "\0" child_hash "\n" )
+canonical_json = json.dumps(props, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+```
+
+  An empty file and an empty directory can no longer collide, and a kind can never be mistaken for
+  another.
+
+### fsck
+
+`neogit fsck` recomputes container hashes from the graph (child names and hashes) and reports
+mismatches, for hash v1 kinds and for the legacy container kinds whose rule is known (`Tree`,
+`WinRegKey`, `Struct`). Leaves whose content is not in the graph (`Blob`, truncated values) are
+skipped.
+
+## Read side
+
+Four query shapes serve every display mode:
+
+| Shape | Arguments | Serves |
+|---|---|---|
+| snapshot | one node | file tree, registry tree, symbol table, struct layout |
+| diff | two nodes | every diff view |
+| history | one selector, a commit range | timeline of a file, key, struct or field |
+| matrix | selectors × commits | heatmap, N-way comparison, provenance |
+
+A **selector** is a path of edge names from a commit: the filesystem path, then optionally an
+entry-point relationship and names below it. Example:
+`/Windows/System32/ntoskrnl.exe` + `HAS_STRUCT` + `_EPROCESS` + `Token`.
+
+API rules:
+
+- No resource label or relationship type appears in API or frontend source. They come from the
+  manifests, and anything interpolated into Cypher is checked against them.
+- The diff procedure recurses on any node that has named children; it has no label list.
+- The frontend picks a renderer from the entry point's `display`. A custom renderer is registered
+  under a display name; nothing else is per kind.
+- The URL is the only source of view state.
+
+## Sources (capture)
+
+A capture source is anything that yields a read-only directory: a Packer VM disk (today), a disk or
+cloud image, a root filesystem tarball, a container image. OS families differ in the source and in
+the catalogue, not in code. Extractors select by path pattern or MIME type.
+
+## Repository wiring on `next`
+
+The three Python repositories stay separate. On `next` they depend on each other by path
+(`../neogit`, `../oswatcher-plugins`), so one change needs no release. Merging them into one
+workspace is deferred until the contract has proven itself: it would only move files.
+
+## Consequences
+
+- The typed GraphQL schema (`winRegKeys`, `structs`, ...) is replaced by generic queries. External
+  consumers of the typed schema break.
+- Generic Cypher cannot use per-label hand tuning. Every generic query is measured against the query
+  it replaces on the full corpus before the old one is deleted.

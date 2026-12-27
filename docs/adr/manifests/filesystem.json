@@ -1,0 +1,13 @@
+{
+  "name": "filesystem",
+  "version": 1,
+  "kinds": {
+    "Tree": {"props": {}},
+    "Blob": {"props": {}}
+  },
+  "edges": [
+    {"from": "Commit", "rel": "OWNS_FILESYSTEM", "to": "Tree", "display": "tree", "title": "Filesystem"},
+    {"from": "Tree", "rel": "HAS_CHILD_TREE", "to": "Tree"},
+    {"from": "Tree", "rel": "HAS_CHILD_BLOB", "to": "Blob"}
+  ]
+}
