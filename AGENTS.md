@@ -56,15 +56,20 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:9000/minio/health/live
 
 Counts are for `SEED_DB_VERSION=2026-09-09`. The API has no `/health` route.
 
-UI routes are `/`, `/inspect/<commit>` and `/inspect/<base>/vs/<diffee>`. Deep links into the seeded
-corpus, relative to the frontend URL (parameters and UI limits: `../frontend/AGENTS.md`):
+UI routes are `/`, `/inspect/<commit>`, `/inspect/<base>/vs/<diffee>`, `/heatmap`, `/compare`, `/timeline`
+and `/provenance`. Deep links into the seeded corpus, relative to the frontend URL (parameters and UI
+limits: `../frontend/AGENTS.md`):
 
 | Open | Expect |
 |---|---|
-| `/` | `win11-25h2-26100.265` at the top of the graph |
-| `/inspect/2e861a977030cdc24d663f9ea418f8de0f9883e6?branch=ubuntu-server&directory=/etc/ssh&highlight=sshd_config` | `/etc/ssh`, `sshd_config` highlighted |
-| `/inspect/cc0fb1689e650b3a4339de8b1ffd8bcad894b61d?branch=windows&tab=pdb&pdbTab=symbols&blobPath=/Windows/System32/ntoskrnl.exe&symbolName=NtCreateFile` | `NtCreateFile 0x00000000008EE4A0` |
-| `/inspect/4b244798e292430d8d90998a4a96d442c5f2a50b/vs/9709f7f3c2a997a4e56c001e985dc36842db42ae?branch=windows&tab=pdb&pdbTab=structs&blobPath=/Windows/System32/ntoskrnl.exe&structName=_EPROCESS` | `_EPROCESS Struct 0xB80 → 0x840` |
+| `/?branch=windows` | `win11-25h2-26100.265` at the top of the graph |
+| `/inspect/2e861a977030cdc24d663f9ea418f8de0f9883e6?branch=ubuntu-server&at=/etc/ssh&select=sshd_config` | `/etc/ssh`, `sshd_config` highlighted |
+| `/inspect/cc0fb1689e650b3a4339de8b1ffd8bcad894b61d?branch=windows&at=/Windows/System32/ntoskrnl.exe::HAS_SYMBOL&select=NtCreateFile&filter=NtCreateFile` | `NtCreateFile 0x00000000008EE4A0` |
+| `/inspect/4b244798e292430d8d90998a4a96d442c5f2a50b/vs/9709f7f3c2a997a4e56c001e985dc36842db42ae?branch=windows&at=/Windows/System32/ntoskrnl.exe::HAS_STRUCT&open=_EPROCESS&filter=_EPROCESS` | `_EPROCESS`, Modified, `0xB80 → 0x840` |
+| `/heatmap?branch=windows&at=/Windows/System32&set=STABLE` | 139 rows, the same in the 27 commits that have the directory |
+| `/compare?commit=cc0fb1689e650b3a4339de8b1ffd8bcad894b61d&commit=7b3a20c066fb6e91fa87faf95821dd6cf1b10507` | Windows 11 25H2 and Ubuntu 25.04 side by side: 39 rows, all in Unique |
+| `/timeline?branch=windows&at=/Windows/System32/ntoskrnl.exe::HAS_STRUCT/_EPROCESS/Token` | 6 changes, from `0x208` to `0x248` |
+| `/provenance?kind=Blob&hash=52119ad521fc7a152ba90b758b327a71e08ca707&at=/etc/ssh/sshd_config` | All 42 places of this `sshd_config`, in 3 branches |
 
 ## Gotchas
 
