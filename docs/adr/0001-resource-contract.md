@@ -28,8 +28,10 @@ That is already true of the corpus (filesystem, registry, structs, symbols), and
 `oswatcher.diffTreesRecursive` needs. Labels and relationship types stay as they are: **no existing
 node is rewritten**. The manifest only says which labels and relationship types exist.
 
-Not covered by manifests: the time axis (`Branch`, `Commit`, `TRACKS_COMMIT`, `HAS_PREVIOUS`,
-`OWNS_FILESYSTEM`), which is fixed, and `MimeType` (no hash, unnamed edge), which stays as it is.
+Not covered by manifests: the time axis (`Branch`, `Commit`, `TRACKS_COMMIT`, `HAS_PREVIOUS`), which
+is fixed. Two things in existing graphs are rewritten once by `runner migrate` so that one model
+covers everything: a `MimeType` gets a hash and its edge a name, and the 3,651 registry value types
+stored as integers become strings.
 
 ## Manifest
 
@@ -186,13 +188,51 @@ The three Python repositories stay separate. On `next` they depend on each other
 (`../neogit`, `../oswatcher-plugins`), so one change needs no release. Merging them into one
 workspace is deferred until the contract has proven itself: it would only move files.
 
-## Findings so far
+## Outcome on `next`
+
+| Hand-written lines, tests and generated files excluded | `master` | `next` |
+|---|---|---|
+| neogit | 5,488 | 6,966 |
+| oswatcher-plugins | 5,649 | 1,864 |
+| osw-builder | 4,770 | 5,126 |
+| oswatcher-procedures | 284 | 340 |
+| graphql-api | 4,083 | 3,992 |
+| frontend | 10,721 | 6,422 |
+| Total | 30,995 | 24,710 |
+
+- A new resource kind is one extractor file plus one line in `EXTRACTORS`
+  (`oswatcher-plugins/plugins/plugins/__init__.py`). The toy `ini` kind of the fixture corpus is
+  extracted, stored, diffed, browsed, searched and shown in the heatmap, timeline and provenance
+  views with no code naming it.
+- No file of the diff procedure, the API or the frontend names a registry or struct label any more.
+- Added on the way: `neogit fsck`, stored syscalls, MIME types as a resource, capture without a VM,
+  the `matrix` query, and the heatmap, N-way comparison, timeline and provenance views.
+
+Deploying it on an existing graph: run `runner migrate` (24 s on the published corpus) before the
+new JAR and API start.
+
+## Findings
 
 - `neogit fsck --kind Tree` on the published corpus: 821 of 718,902 trees (0.11%, in 73 commits) do
   not match their own hash rule. 815 are a symlink to a directory sorted as a directory but stored
   as a blob; 5 are a directory sorted as a file; 1 is unexplained. One directory content exists
   under two hashes, which yields a false diff.
+- `fsck` on `WinRegKey`: 2,389 of 824,794 keys do not match. They were written before a fix
+  (`b427e11`) and lost a subkey that had the same name as a value.
+- `Struct`: all 38,710 match. But the corpus predates the renaming of anonymous types: a fresh
+  extraction of a Windows kernel gives different hashes for the types that contain one (290 of
+  1,368 in `ntoskrnl.exe` 10.0.10240).
 - A Debian cloud image is captured in 21 s without a VM (Debian 11 and 12 share 6,055 blob hashes).
+
+## Open before `next` can become `master`
+
+- CI and Dockerfiles of oswatcher-plugins and osw-builder do not check out the sibling repositories
+  the path dependencies need. Either release neogit and the plugins in order, or merge the three
+  into one workspace.
+- The published corpus dump must be migrated and republished before the new images are, since they
+  refuse to work safely without manifests.
+- The tree sort rule, the damaged registry keys and the old anonymous-type hashes each need a
+  decision: repair in place, re-extract, or leave.
 
 ## Consequences
 
