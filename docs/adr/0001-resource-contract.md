@@ -184,9 +184,10 @@ the catalogue, not in code. Extractors select by path pattern or MIME type.
 
 ## Repository wiring on `next`
 
-The three Python repositories stay separate. On `next` they depend on each other by path
-(`../neogit`, `../oswatcher-plugins`), so one change needs no release. Merging them into one
-workspace is deferred until the contract has proven itself: it would only move files.
+The three Python packages are in one repository, `osw-builder`, in the directories `neogit/`,
+`oswatcher-plugins/` and `osw-builder/`. They depend on each other by path (`../neogit`,
+`../oswatcher-plugins`), so one change needs no release. neogit is still released on PyPI,
+oswatcher-plugins no longer is.
 
 ## Outcome on `next`
 
@@ -201,7 +202,7 @@ workspace is deferred until the contract has proven itself: it would only move f
 | Total | 30,995 | 24,710 |
 
 - A new resource kind is one extractor file plus one line in `EXTRACTORS`
-  (`oswatcher-plugins/plugins/plugins/__init__.py`). The toy `ini` kind of the fixture corpus is
+  (`oswatcher-plugins/plugins/plugins/__init__.py` in `osw-builder`). The toy `ini` kind of the fixture corpus is
   extracted, stored, diffed, browsed, searched and shown in the heatmap, timeline and provenance
   views with no code naming it.
 - No file of the diff procedure, the API or the frontend names a registry or struct label any more.
@@ -226,9 +227,8 @@ new JAR and API start.
 
 ## Open before `next` can become `master`
 
-- CI and Dockerfiles of oswatcher-plugins and osw-builder do not check out the sibling repositories
-  the path dependencies need. Either release neogit and the plugins in order, or merge the three
-  into one workspace.
+- The repositories `neogit` and `oswatcher-plugins` are replaced by directories of `osw-builder`: the PyPI
+  token of neogit must be added there, and the two repositories archived.
 - The published corpus dump must be migrated and republished before the new images are, since they
   refuse to work safely without manifests.
 - The tree sort rule, the damaged registry keys and the old anonymous-type hashes each need a

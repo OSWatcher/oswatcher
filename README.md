@@ -136,7 +136,7 @@ most useful things right now:
   goes from zero to a captured Ubuntu image without product keys.
 - **Write a plugin.** Import tables, syscall tables, services, scheduled tasks: anything you can
   extract from a mounted disk image can be attached to the graph through
-  [oswatcher-plugins](https://github.com/OSWatcher/oswatcher-plugins).
+  [oswatcher-plugins](https://github.com/OSWatcher/osw-builder/tree/master/oswatcher-plugins).
 
 ## How it fits together
 
@@ -171,10 +171,11 @@ installation media instead of downloading it, follow
 
 | Repository | What it is |
 |------------|------------|
-| [neogit](https://github.com/OSWatcher/neogit) | Git-like content-addressed filesystem snapshots, backed by Neo4j and pluggable object storage. The foundation everything builds on (`pipx install neogit`). |
-| [oswatcher-plugins](https://github.com/OSWatcher/oswatcher-plugins) | Capture and analysis plugins that enrich the graph with symbols, parsed structs and registry data. |
+| [osw-builder](https://github.com/OSWatcher/osw-builder) | Everything that writes the graph, in three Python packages: |
+| ↳ [`osw-builder/`](https://github.com/OSWatcher/osw-builder/tree/master/osw-builder) | The capture pipeline: ISO to booted VM to captured graph, with optional update chains. |
+| ↳ [`neogit/`](https://github.com/OSWatcher/osw-builder/tree/master/neogit) | Git-like content-addressed filesystem snapshots, backed by Neo4j and pluggable object storage. The foundation everything builds on (`pipx install neogit`). |
+| ↳ [`oswatcher-plugins/`](https://github.com/OSWatcher/osw-builder/tree/master/oswatcher-plugins) | Analysis plugins that enrich the graph with symbols, parsed structs and registry data. |
 | [oswatcher-procedures](https://github.com/OSWatcher/oswatcher-procedures) | User-defined Neo4j procedures, chiefly recursive tree diffing, shipped as a JAR. |
-| [osw-builder](https://github.com/OSWatcher/osw-builder) | The capture pipeline: ISO to booted VM to captured graph, with optional update chains. |
 | [packer-templates](https://github.com/OSWatcher/packer-templates) | Packer templates for the OS images osw-builder builds. |
 | [pywinupdate](https://github.com/OSWatcher/pywinupdate) | Archived. Standalone CLI that installs Windows updates over WinRM; osw-builder installs updates itself. |
 | [graphql-api](https://github.com/OSWatcher/graphql-api) | GraphQL API over the graph. |

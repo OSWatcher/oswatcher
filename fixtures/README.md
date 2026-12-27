@@ -67,12 +67,12 @@ tiny                                     tiny-1.0
 
 ## Regenerate
 
-The corpus is described in `neogit/testing/corpus.py` (repo `OSWatcher/neogit`). It is deterministic: the same
-description gives the same file. From the neogit repository, with an **empty** Neo4j database (`NEOGIT_NEO4J__*`
+The corpus is described in `neogit/neogit/testing/corpus.py` (repo `OSWatcher/osw-builder`). It is deterministic: the
+same description gives the same file. From the `neogit/` directory of that repository, with an **empty** Neo4j database (`NEOGIT_NEO4J__*`
 says which one):
 
 ```bash
-python -m neogit.testing.corpus ../oswatcher/fixtures/tiny-corpus.cypher
+python -m neogit.testing.corpus ../../oswatcher/fixtures/tiny-corpus.cypher
 ```
 
 The command prints the commit hashes. Update this page if they change.

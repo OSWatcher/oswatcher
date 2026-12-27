@@ -104,8 +104,8 @@ Checked out next to this one. Each has its own `AGENTS.md`; read it before worki
 
 - Run by the stack: `../graphql-api` (GraphQL and blobs), `../frontend` (Vue UI), `../oswatcher-procedures`
   (Neo4j tree-diff JAR).
-- Build a corpus: `../osw-builder` (captures OS images), `../oswatcher-plugins` (extracts symbols, structs
-  and registry).
+- Build a corpus: `../osw-builder`, which holds `osw-builder/` (captures OS images), `oswatcher-plugins/`
+  (extracts symbols, structs and registry) and `neogit/` (stores both in the graph).
 
 ## Where the rest lives
 

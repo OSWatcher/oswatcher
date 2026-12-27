@@ -81,6 +81,6 @@ that:
 - analysis output (symbols, structs, registry values) attaches to the same graph as first-class
   nodes, deduplicated and diffable exactly like file bytes.
 
-[neogit](https://github.com/OSWatcher/neogit) is the library that implements this. Its
-[Why neogit?](https://github.com/OSWatcher/neogit/blob/master/docs/explanation/why-neogit.md)
+[neogit](https://github.com/OSWatcher/osw-builder/tree/master/neogit) is the library that implements this. Its
+[Why neogit?](https://github.com/OSWatcher/osw-builder/blob/master/neogit/docs/explanation/why-neogit.md)
 document is the ten-minute version of the idea.
