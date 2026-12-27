@@ -58,7 +58,8 @@ unique constraint on `name`. The read side loads all of them at start and never 
   `format` is `hex` or `json` (a display hint only).
 - `edges`: every allowed `(from) -[rel]-> (to)`. A kind with an outgoing edge is a container.
 - An edge whose `from` is not a kind of the same manifest is an **entry point**: it attaches the
-  resource to a node owned by someone else (today always `Blob`). Entry points carry `display`
+  resource to a node owned by someone else: a `Blob`, or the root `Tree` of a commit for a fact about
+  its whole filesystem. Entry points carry `display`
   (`tree`, `table`, or the name of a custom renderer such as `struct`) and a `title`.
 - An entry point without `display` is an **attribute** of the node it attaches to (a MIME type): it
   is shown on that node and never listed as a browsable resource.

@@ -1,0 +1,10 @@
+{
+  "name": "privileged",
+  "version": 1,
+  "kinds": {
+    "PrivilegedFile": {"props": {"mode": {"type": "string"}, "uid": {"type": "int"}, "gid": {"type": "int"}, "caps": {"type": "string"}}}
+  },
+  "edges": [
+    {"from": "Tree", "rel": "HAS_PRIVILEGED_FILE", "to": "PrivilegedFile", "display": "table", "title": "Privileged files"}
+  ]
+}

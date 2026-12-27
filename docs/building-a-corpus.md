@@ -14,6 +14,29 @@ osw-builder capture_os ubuntu-22.04
 Each capture builds the VM with Packer, installs the updates in order, mounts the resulting disk
 offline with libguestfs, and writes a commit into Neo4j. Run a series and you have the timeline.
 
+Three sources need no VM, and take from a second to a minute each:
+
+| Source | Command | Commits |
+|--------|---------|---------|
+| Cloud image of a release | `osw-builder capture_os debian-12 --branch=debian` | One |
+| Every version of a Debian package, from [snapshot.debian.org](https://snapshot.debian.org) | `osw-builder capture_history liblzma5 --since=2015-01-01` | One per version, on the branch `debian-pkg/liblzma5` |
+| A root filesystem, or one `.deb` | An image of kind `rootfs` or `deb` in the osw-builder catalogue | One |
+
+The catalogue has cloud images of Debian, Ubuntu LTS, CentOS then AlmaLinux, Fedora and openSUSE Leap, in the branches `debian`,
+`ubuntu-cloud`, `centos-almalinux`, `fedora` and `opensuse-leap`. The commit of a package holds the files it installs, plus its control
+file and maintainer scripts in `/DEBIAN/`. `--arch=arm64` captures
+another architecture, on the branch `debian-pkg/<package>:arm64`. Running `capture_history` again adds the versions published since.
+
+Every capture also records the **privileged files** of the system: path, mode, owner and capabilities of each file with a setuid
+bit, a setgid bit or a file capability. They are attached to the root directory of the commit:
+
+```cypher
+MATCH (:Commit {name: "debian-12"})-[:OWNS_FILESYSTEM]->(:Tree)-[r:HAS_PRIVILEGED_FILE]->(f:PrivilegedFile)
+RETURN r.name, f.mode, f.uid, f.gid, f.caps ORDER BY r.name
+```
+
+Commits captured before this existed, including the published corpus, have none.
+
 Because you build from installation media rather than downloading someone else's database, you
 control the editions, the update chain and the exact builds you care about, and you can verify
 every step.
@@ -36,7 +59,7 @@ the restored database.
 
 ## What it costs
 
-This is the expensive path by design. A single capture needs:
+Building from installation media is the expensive path by design. A single capture needs:
 
 - **KVM, libvirt, Vagrant and Packer** on the build host
 - **Your own installation media** (ISOs, product keys where applicable)
