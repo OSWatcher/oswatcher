@@ -215,9 +215,18 @@ API rules:
 
 ## Sources (capture)
 
-A capture source is anything that yields a read-only directory: a Packer VM disk (today), a disk or
-cloud image, a root filesystem tarball, a container image. OS families differ in the source and in
-the catalogue, not in code. Extractors select by path pattern or MIME type.
+A capture source is anything that yields a read-only directory: a Packer VM disk, a disk or cloud
+image, a root filesystem tarball, a container image, a binary package (a `.deb`, with its control
+files under `/DEBIAN/`). OS families differ in the source and in the catalogue, not in code.
+Extractors select by path pattern or MIME type.
+
+- A package history (`capture_history <package>`) is a branch with one commit per version, taken from
+  snapshot.debian.org.
+- A source also yields what the directory cannot keep: the files with a setuid or setgid bit or with
+  file capabilities, read from the mount or from the tar headers. The builder stores them at capture
+  time on the root `Tree` (manifest `privileged`, see "Entry points on the root directory").
+- An extractor whose output is too large to run on every commit (`strings`) is on demand:
+  `runner extract` runs it only when it is named.
 
 ## Repository wiring on `next`
 
