@@ -59,7 +59,7 @@ unique constraint on `name`. The read side loads all of them at start and never 
 - `edges`: every allowed `(from) -[rel]-> (to)`. A kind with an outgoing edge is a container.
 - An edge whose `from` is not a kind of the same manifest is an **entry point**: it attaches the
   resource to a node owned by someone else: a `Blob`, or the root `Tree` of a commit for a fact about
-  its whole filesystem. Entry points carry `display`
+  its whole filesystem ([rules](#entry-points-on-the-root-directory)). Entry points carry `display`
   (`tree`, `table`, or the name of a custom renderer such as `struct`) and a `title`.
 - An entry point without `display` is an **attribute** of the node it attaches to (a MIME type): it
   is shown on that node and never listed as a browsable resource.
@@ -152,7 +152,7 @@ skipped.
 
 ## Read side
 
-Four query shapes serve every display mode:
+Five query shapes serve every display mode:
 
 | Shape | Arguments | Serves |
 |---|---|---|
@@ -160,10 +160,46 @@ Four query shapes serve every display mode:
 | diff | two nodes | every diff view |
 | history | one selector, a commit range | timeline of a file, key, struct or field |
 | matrix | selectors × commits | heatmap, N-way comparison, provenance |
+| census | an entry point below a directory, a path of names and a property, commits | share of the files with a flag, by release |
 
 A **selector** is a path of edge names from a commit: the filesystem path, then optionally an
 entry-point relationship and names below it. Example:
 `/Windows/System32/ntoskrnl.exe` + `HAS_STRUCT` + `_EPROCESS` + `Token`.
+
+A **census** is about every item that one entry point attaches to the files below a directory, written as a
+selector: `/usr/bin::HAS_ELF`. The value of an item is a property of its node, or of the node that a path
+of edge names leads to below it (`Service/ProtectSystem`, then `value`), or whether that node is there.
+An item counts once per path of its file. Three queries:
+
+- `census`: per commit, the number of items with each value, without a value, and in total.
+- `censusItems`: the items behind one number (a commit and a value).
+- `censusChanges`: the items that are in two commits at the same path with another value in each, and how
+  many went from each value to each other one. "Which binaries lost the flag" is one of these transitions.
+
+An entry point can be an attribute (no `display`). Zero items can mean that nothing was extracted: the
+census does not tell it from a system without any. The API refuses more than 100 commits, 20,000 counts
+(commits × values) or 1,000,000 rows of directories × values, and a query stops after 60 s.
+
+### Entry points on the root directory
+
+A resource about a whole system, such as the setuid files (`Tree -[HAS_PRIVILEGED_FILE]-> PrivilegedFile`),
+is attached to the root `Tree` of the commit:
+
+- The writer attaches it to that directory only. The name of an item about a file is the absolute path of
+  the file (`/usr/bin/sudo`).
+- **A node that has children of its own is compared by them alone.** What is attached to it is another
+  diff, asked for by the name of the relationship (`/::HAS_PRIVILEGED_FILE`, the `entry_point` argument of
+  the procedure). So a filesystem diff is the same with and without such a resource. A node whose kind has
+  no children (a `Blob`) is compared by what is attached to it.
+- Every other reader follows the edge where it is. Only a root has it, so the table is offered once, on
+  `/`. A selector goes through it like through any other: `/::HAS_PRIVILEGED_FILE/%2Fusr%2Fbin%2Fsudo`.
+- A census below a directory keeps the items whose name is a path in this directory.
+
+Limit: the hash of a `Tree` covers names and contents only. Two commits with the same files share one
+root, so they share what is attached to it, even if the modes differ; and a directory with exactly the
+files of another captured system has what is attached to that system.
+
+### Rules of the API and the frontend
 
 API rules:
 
@@ -171,7 +207,7 @@ API rules:
   manifests, and anything interpolated into Cypher is checked against them.
 - The diff procedure recurses on any node that has named children; it has no label list. It reads
   the manifests to know the entry points, which it follows only when the diff starts on the node
-  they attach to. **A graph without manifests is therefore unsafe**: a filesystem diff would enter
+  they attach to, by name when that node has children of its own. **A graph without manifests is therefore unsafe**: a filesystem diff would enter
   every changed binary. Manifests must be installed before the new JAR or API is deployed.
 - The frontend picks a renderer from the entry point's `display`. A custom renderer is registered
   under a display name; nothing else is per kind.
@@ -211,7 +247,7 @@ oswatcher-plugins no longer is.
   the `matrix` query, and the heatmap, N-way comparison, timeline and provenance views.
 
 Deploying it on an existing graph: run `runner migrate` (24 s on the published corpus) before the
-new JAR and API start.
+new JAR and API start, and the JAR before the API, which passes it `entry_point`.
 
 ## Findings
 
