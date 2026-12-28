@@ -1,16 +1,18 @@
 {
   "name": "revocation",
-  "version": 1,
+  "version": 2,
   "kinds": {
     "RevokedImage": {"props": {"sha256": {"type": "string"}, "machine": {"type": "string"}, "file": {"type": "string"}, "company": {"type": "string"}, "description": {"type": "string"}, "authority": {"type": "string"}, "added": {"type": "string"}, "optional": {"type": "int", "format": "flag"}}},
     "RevokedCertificate": {"props": {"sha256": {"type": "string"}, "sha1": {"type": "string"}, "subject": {"type": "string"}, "issuer": {"type": "string"}, "not_before": {"type": "string"}, "not_after": {"type": "string"}, "description": {"type": "string"}, "added": {"type": "string"}}},
     "RevokedSbat": {"props": {"level": {"type": "string"}, "component": {"type": "string"}, "generation": {"type": "int"}}},
-    "RevokedSvn": {"props": {"application": {"type": "string"}, "version": {"type": "string"}, "file": {"type": "string"}, "description": {"type": "string"}, "added": {"type": "string"}}}
+    "RevokedSvn": {"props": {"level": {"type": "string"}, "application": {"type": "string"}, "version": {"type": "string"}}},
+    "RequiredSvn": {"props": {"application": {"type": "string"}, "version": {"type": "string"}, "file": {"type": "string"}, "description": {"type": "string"}, "added": {"type": "string"}}}
   },
   "edges": [
     {"from": "Blob", "rel": "HAS_REVOCATION", "to": "RevokedImage", "display": "table", "title": "Revocations"},
     {"from": "Blob", "rel": "HAS_REVOCATION", "to": "RevokedCertificate", "display": "table", "title": "Revocations"},
     {"from": "Blob", "rel": "HAS_REVOCATION", "to": "RevokedSbat", "display": "table", "title": "Revocations"},
-    {"from": "Blob", "rel": "HAS_REVOCATION", "to": "RevokedSvn", "display": "table", "title": "Revocations"}
+    {"from": "Blob", "rel": "HAS_REVOCATION", "to": "RevokedSvn", "display": "table", "title": "Revocations"},
+    {"from": "Blob", "rel": "HAS_REVOCATION", "to": "RequiredSvn", "display": "table", "title": "Revocations"}
   ]
 }

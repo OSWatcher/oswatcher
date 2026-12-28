@@ -83,7 +83,9 @@ and a property says how to find it:
 
 - A reference leads to the nodes of `kind`, of any manifest, whose property `prop` has **the same value**. There is no
   other comparison: a rule such as "any generation before 4" is one node per refused generation (`grub,1`, `grub,2`,
-  `grub,3`), written by the extractor of the list.
+  `grub,3`), written by the extractor of the list. The security versions of the Windows boot manager are the same.
+- A node can be named in more than one way: a list has the SHA-256 of a certificate, another one only its SHA-1. It then has
+  one property with a reference for each.
 - Readers show the `title` with the first commit that has such a node ("Revoked since 2020-07-29, `dbx-20200729`"), and
   tell when no branch has it any more in its last commit: a list can drop an entry.
 - A reference to a kind that no manifest describes leads to nothing.
@@ -302,8 +304,10 @@ Extractors select by path pattern or MIME type.
 - **Sockets** (`services`): `any_user` is about the mode of the socket file only. A directory above it or the service can
   refuse, and an abstract name or a port has no such property. A unit has one row per address: count the units by `socket`.
 - **Canary** (`elf`): without the symbol `__stack_chk_fail`, it is only looked for in the code of x86-64 files.
-- **PE files**: nothing tells a .NET assembly from native code (`pe` has no `managed` flag), and flags such as `guard_cf` or
-  `cet_compat` mean little for one. Adding it needs the bytes of the Windows files, which the corpus does not have.
+- **PE files**: flags such as `guard_cf` or `cet_compat` mean little for a .NET assembly: leave out the ones that are `managed`.
+- **Code integrity policies** (`cipolicy`): a policy does not say if the hash of a rule is the Authenticode hash of a file or the
+  one of its first page. Only the first is in `pe` and `bootimage`, so a rule that leads to no file proves nothing. A rule
+  without `scenarios` is written in the policy, but nothing applies it.
 - **The name of a commit is what the capture was told.** `win11-25h2-26100.265` has a kernel 10.0.26100.6584 (`file_version` of
   `ntoskrnl.exe`): its files are of another build than its name.
 

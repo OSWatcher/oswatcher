@@ -1,0 +1,15 @@
+{
+  "name": "cipolicy",
+  "version": 1,
+  "kinds": {
+    "CiPolicy": {"props": {"name": {"type": "string"}, "version": {"type": "string"}, "format": {"type": "int"}, "policy_type": {"type": "string"}, "platform": {"type": "string"}, "policy_id": {"type": "string"}, "base_policy_id": {"type": "string"}, "options": {"type": "string", "format": "hex"}, "audit": {"type": "int", "format": "flag"}, "deny_rules": {"type": "int"}, "allow_rules": {"type": "int"}, "attribute_rules": {"type": "int"}, "signer_rules": {"type": "int"}, "signer": {"type": "string"}, "issuer": {"type": "string"}}},
+    "CiFileRule": {"props": {"action": {"type": "string"}, "scenarios": {"type": "string"}, "file_name": {"type": "string"}, "internal_name": {"type": "string"}, "description": {"type": "string"}, "product": {"type": "string"}, "min_version": {"type": "string"}, "max_version": {"type": "string"}, "digest": {"type": "string"}, "algorithm": {"type": "string"}, "package": {"type": "string"}, "package_version": {"type": "string"}, "path": {"type": "string"}, "app_ids": {"type": "string"}}},
+    "CiSigner": {"props": {"action": {"type": "string"}, "scenarios": {"type": "string"}, "tbs_hash": {"type": "string"}, "known_root": {"type": "int"}, "ekus": {"type": "string"}, "issuer": {"type": "string"}, "publisher": {"type": "string"}, "oem": {"type": "string"}, "signed_after": {"type": "string"}}}
+  },
+  "edges": [
+    {"from": "Blob", "rel": "HAS_CI_POLICY", "to": "CiPolicy", "display": "tree", "title": "Code integrity policy"},
+    {"from": "CiPolicy", "rel": "HAS_FILE_RULE", "to": "CiFileRule"},
+    {"from": "CiPolicy", "rel": "HAS_SIGNER", "to": "CiSigner"},
+    {"from": "CiSigner", "rel": "HAS_FILE_RULE", "to": "CiFileRule"}
+  ]
+}
