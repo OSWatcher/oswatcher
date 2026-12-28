@@ -308,6 +308,8 @@ Extractors select by path pattern or MIME type.
 - **Code integrity policies** (`cipolicy`): a policy does not say if the hash of a rule is the Authenticode hash of a file or the
   one of its first page. Only the first is in `pe` and `bootimage`, so a rule that leads to no file proves nothing. A rule
   without `scenarios` is written in the policy, but nothing applies it.
+  A reference from the certificate of a file (`PeSigner`) is not a denial either: the rule can also want a publisher, an OEM or a
+  file with a version. A file that is only signed by a catalog has no `PeSigner`.
 - **The name of a commit is what the capture was told.** `win11-25h2-26100.265` has a kernel 10.0.26100.6584 (`file_version` of
   `ntoskrnl.exe`): its files are of another build than its name.
 
