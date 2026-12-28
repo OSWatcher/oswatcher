@@ -175,6 +175,22 @@ path of its bytes, selected or not: a copy of a configuration file in `/usr/shar
 census. What is about the configuration that a system really uses is therefore the work of a `TreeExtractor`: sudoers was the
 first case (Ubuntu 26.04 has a second copy, in `/usr/share/sudo-common`).
 
+#### A file known by its hash only
+
+The bytes of a file can be out of reach when its SHA-1 is known: an index lists it, and no server has it any more. The hash of a
+`Blob` is the plain SHA-1 of its bytes, so the file can still be committed, and its `Tree` is the one that the real file would give.
+
+```
+(b:Blob).absent = 1      // committed by its hash (Neogit.commit(hashes=...)), its bytes are in no storage
+```
+
+- Every extractor that selects the file records it `Unavailable`. An extractor that selects by MIME type does not wait for its type: a
+  commit with such a file can be fully analyzed.
+- Only a missing object **with** this mark is unavailable. Without it, a missing object is a failure to try again: it can be the wrong
+  storage.
+- A commit that has the bytes removes the mark. What was recorded unavailable is then extracted with `--retry-unavailable`.
+- Like a run record, it is bookkeeping: it is not in the `filesystem` manifest, and readers ignore it.
+
 ### Hashes
 
 - **Existing kinds keep their hash function** (`Tree`, `WinRegKey`, `WinRegValue`, `Struct`,
@@ -287,11 +303,54 @@ Extractors select by path pattern or MIME type.
 - An installation medium (`capture_media`) is a commit with its EFI directory only, read from an installation tree or,
   with range requests, from its ISO.
 - A list that changes (`capture_revocations`) is a branch with the whole list in each commit, dated by its publication.
+- The updates of Windows (`capture_updates [<line>]`) are branches `windows-updates/<build>` with one commit per cumulative update, named
+  after it (`KB5082123`) and dated by its release: the first one of each quarter, and each one that brings a new driver blocklist. The tree
+  has 41 files, not a system. Each commit has all of them: one that the update does not have is there in its last version, otherwise the
+  timeline would show that it was removed. A file without bytes and without a known SHA-1 is left out, and the description of the commit
+  names it with its SHA-256: the timeline shows a gap there. **A share must never be counted on these branches**: the description of each commit says so.
+  Which file each update has comes from Winbindex, read at run time; the bytes come from the symbol server of Microsoft, then from the
+  packages of the Update Catalog (`--source=packages`: from the packages only). Each one is checked with its SHA-256.
 - A source also yields what the directory cannot keep: the files with a setuid or setgid bit or with
   file capabilities, read from the mount or from the tar headers. The builder stores them at capture
   time on the root `Tree` (manifest `privileged`, see "Entry points on the root directory").
 - An extractor whose output is too large to run on every commit (`strings`) is on demand:
   `runner extract` runs it only when it is named.
+
+## Terms of use
+
+`capture_updates` downloads files of Microsoft. They stay on the server that runs it: nothing is redistributed, nothing is decompiled, and
+what is read is headers, signatures and resources. This is not legal advice. These are the sentences that matter, read on 2026-12-28.
+
+**Symbol server** ([license terms](https://learn.microsoft.com/en-us/legal/windows-sdk/microsoft-symbol-server-license-terms), June 2022):
+
+- "BY USING THE SYMBOL SERVER, including without limitation as it may be accessed by any Microsoft or third-party tools or services, YOU
+  ACCEPT THESE TERMS."
+- "You may use the Microsoft Symbol Server to download and make any number of copies of the symbols, binary code, and other executables
+  [...] solely for purposes of performance, security or functional debugging and testing of your software as used with Microsoft software, or
+  as otherwise authorized by Microsoft."
+- "You may not [...] reverse engineer or decompile the binary code or executables, or otherwise attempt to derive the source code for the
+  binary code or executables, except as necessary to carry out performance, security or functional debugging of your software [...]"
+- "You may not [...] share, publish, rent, or lease the Symbol Items, or provide the Symbol Items as stand-alone offerings for others to
+  use."
+
+**Update Catalog** ([FAQ](https://www.catalog.update.microsoft.com/faq.aspx), "What are the legal terms"):
+
+- "Your use of the Microsoft Update Catalog is subject to the Terms of Use. Software updates you receive through the Microsoft Update Catalog
+  are governed by any license terms that come with them. If no license terms come with them, they may be governed by the original license
+  agreement for the software to which they apply."
+
+Its link leads to a general page about copyright. The [Terms of Use](https://www.microsoft.com/en-us/legal/terms-of-use) of Microsoft
+(7 February 2022) say:
+
+- "Unless otherwise specified, the Services are for your personal and non-commercial use. You may not modify, copy, distribute, transmit,
+  display, perform, reproduce, publish, license, create derivative works from, transfer, or sell any information, software, products or
+  services obtained from the Services."
+- "Without limiting the foregoing, copying or reproduction of the software to any other server or location for further reproduction or
+  redistribution is expressly prohibited, unless such reproduction or redistribution is expressly permitted by the license agreement
+  accompanying such software."
+
+Neither names research on the files. The project already read files and PDBs from the symbol server (extractor `symbols`, download links of
+the API). A refusal of the symbol server costs an option, `--source=packages`, not a rewrite.
 
 ## What the stored facts do not say
 
