@@ -55,7 +55,8 @@ unique constraint on `name`. The read side loads all of them at start and never 
 ```
 
 - `kinds`: node label → stored properties. Property spec: `type` is `string` or `int`; optional
-  `format` is `hex` or `json` (a display hint only).
+  `format` is `hex`, `json` or `flag` (a display hint only). A `flag` is an `int` that is 0 or 1, shown in words;
+  a node without the property has no value, which is not the same as 0.
 - `edges`: every allowed `(from) -[rel]-> (to)`. A kind with an outgoing edge is a container.
 - An edge whose `from` is not a kind of the same manifest is an **entry point**: it attaches the
   resource to a node owned by someone else: a `Blob`, or the root `Tree` of a commit for a fact about
@@ -174,7 +175,9 @@ An item counts once per path of its file. Three queries:
 - `census`: per commit, the number of items with each value, without a value, and in total.
 - `censusItems`: the items behind one number (a commit and a value).
 - `censusChanges`: the items that are in two commits at the same path with another value in each, and how
-  many went from each value to each other one. "Which binaries lost the flag" is one of these transitions.
+  many went from each value to each other one. A directory that is a symlink in the other commit is the
+  same path as its target: `/bin/su` and, since the merge of `/usr`, `/usr/bin/su`. The hash of a symlink is
+  the SHA-1 of its target, which tells where it leads. "Which binaries lost the flag" is one of these transitions.
 
 An entry point can be an attribute (no `display`). Zero items can mean that nothing was extracted: the
 census does not tell it from a system without any. The API refuses more than 100 commits, 20,000 counts
