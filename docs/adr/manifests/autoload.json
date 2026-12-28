@@ -1,6 +1,6 @@
 {
   "name": "autoload",
-  "version": 1,
+  "version": 2,
   "kinds": {
     "AutoloadModule": {"props": {"trigger": {"type": "string"}, "module": {"type": "string"}, "state": {"type": "string"}, "reach": {"type": "string"}, "blocked_by": {"type": "string"}, "aliases": {"type": "string"}}}
   },
