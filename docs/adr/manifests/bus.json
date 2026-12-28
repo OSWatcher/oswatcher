@@ -1,8 +1,8 @@
 {
   "name": "bus",
-  "version": 1,
+  "version": 2,
   "kinds": {
-    "BusName": {"props": {"user": {"type": "string"}, "activatable": {"type": "int", "format": "flag"}, "any_user": {"type": "string"}}}
+    "BusName": {"props": {"bus_name": {"type": "string"}, "user": {"type": "string"}, "activatable": {"type": "int", "format": "flag"}, "any_user": {"type": "string"}}}
   },
   "edges": [
     {"from": "Tree", "rel": "HAS_BUS_NAME", "to": "BusName", "display": "table", "title": "D-Bus names"}

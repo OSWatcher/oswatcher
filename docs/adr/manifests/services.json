@@ -1,9 +1,9 @@
 {
   "name": "services",
-  "version": 1,
+  "version": 2,
   "kinds": {
     "SystemdService": {"props": {
-      "user": {"type": "string"}, "DevicePolicy": {"type": "string"}, "DynamicUser": {"type": "string"},
+      "service": {"type": "string"}, "user": {"type": "string"}, "DevicePolicy": {"type": "string"}, "DynamicUser": {"type": "string"},
       "KeyringMode": {"type": "string"}, "LockPersonality": {"type": "string"}, "MemoryDenyWriteExecute": {"type": "string"},
       "NoNewPrivileges": {"type": "string"}, "PrivateDevices": {"type": "string"}, "PrivateIPC": {"type": "string"},
       "PrivateMounts": {"type": "string"}, "PrivateNetwork": {"type": "string"}, "PrivatePIDs": {"type": "string"},
