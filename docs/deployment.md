@@ -19,6 +19,7 @@ expose an instance, edit `.env`:
 | `MINIO_SECRET_KEY` | your own secret for the read-only download user. To change it later, edit it and run `docker compose up -d` |
 | `NEO4J_AUTH` | `neo4j/<strong-password>`, and set `NEO4J_USER` / `NEO4J_PASSWORD` to match |
 | `NEO4J_HEAP_INITIAL_SIZE`, `NEO4J_HEAP_MAX_SIZE`, `NEO4J_PAGECACHE_SIZE` | size for your corpus; the committed values suit local evaluation only |
+| `API_RATE_LIMIT_PER_MINUTE` | requests that one client address can send to the API in a minute, 100 by default. Raise it when many clients share an address |
 | `SEED_DB` | `false` if you will restore your own backup or build your own corpus; leave `true` to bootstrap the server from the published dump on first `up -d` |
 
 Then:

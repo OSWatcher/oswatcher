@@ -109,6 +109,7 @@ services:
       OBJECT_STORAGE_URI: "http://minio:9000"
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?MINIO_ACCESS_KEY must be set}
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?MINIO_SECRET_KEY must be set}
+      RATE_LIMIT_PER_MINUTE: ${API_RATE_LIMIT_PER_MINUTE:-100}
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.api.entrypoints=websecure"

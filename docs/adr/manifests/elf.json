@@ -1,8 +1,8 @@
 {
   "name": "elf",
-  "version": 2,
+  "version": 3,
   "kinds": {
-    "Elf": {"props": {"type": {"type": "string"}, "machine": {"type": "string"}, "pie": {"type": "int", "format": "flag"}, "relro": {"type": "string"}, "canary": {"type": "int", "format": "flag"}, "nx": {"type": "int", "format": "flag"}, "fortified": {"type": "int"}, "fortifiable": {"type": "int"}, "cet_ibt": {"type": "int", "format": "flag"}, "cet_shstk": {"type": "int", "format": "flag"}, "rpath": {"type": "string"}, "runpath": {"type": "string"}, "interp": {"type": "string"}, "build_id": {"type": "string"}, "comment": {"type": "string"}, "go": {"type": "int", "format": "flag"}, "ifunc": {"type": "int"}, "init_array": {"type": "int"}, "text_size": {"type": "int"}, "bss_size": {"type": "int"}, "stripped": {"type": "int", "format": "flag"}}},
+    "Elf": {"props": {"type": {"type": "string"}, "machine": {"type": "string"}, "pie": {"type": "int", "format": "flag"}, "relro": {"type": "string"}, "canary": {"type": "int", "format": "flag"}, "stack": {"type": "string"}, "fortified": {"type": "int"}, "fortifiable": {"type": "int"}, "cet_ibt": {"type": "int", "format": "flag"}, "cet_shstk": {"type": "int", "format": "flag"}, "rpath": {"type": "string"}, "runpath": {"type": "string"}, "interp": {"type": "string"}, "build_id": {"type": "string"}, "comment": {"type": "string"}, "go": {"type": "int", "format": "flag"}, "rust": {"type": "int", "format": "flag"}, "ifunc": {"type": "int"}, "init_array": {"type": "int"}, "text_size": {"type": "int"}, "bss_size": {"type": "int"}, "stripped": {"type": "int", "format": "flag"}}},
     "ElfNeeded": {"props": {"lib": {"type": "string"}}},
     "ElfImport": {"props": {"symbol": {"type": "string"}, "version": {"type": "string"}}},
     "ElfExport": {"props": {"symbol": {"type": "string"}, "version": {"type": "string"}, "type": {"type": "string"}}},

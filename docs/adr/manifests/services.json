@@ -1,6 +1,6 @@
 {
   "name": "services",
-  "version": 2,
+  "version": 3,
   "kinds": {
     "SystemdService": {"props": {
       "service": {"type": "string"}, "user": {"type": "string"}, "DevicePolicy": {"type": "string"}, "DynamicUser": {"type": "string"},
@@ -18,9 +18,15 @@
       "NoExecPaths": {"type": "string"}, "ReadOnlyPaths": {"type": "string"}, "ReadWritePaths": {"type": "string"},
       "RestrictAddressFamilies": {"type": "string"}, "RestrictFileSystems": {"type": "string"}, "RestrictNamespaces": {"type": "string"},
       "SystemCallArchitectures": {"type": "string"}, "SystemCallFilter": {"type": "string"}
+    }},
+    "SystemdSocket": {"props": {
+      "socket": {"type": "string"}, "kind": {"type": "string"}, "address": {"type": "string"}, "mode": {"type": "string"},
+      "user": {"type": "string"}, "group": {"type": "string"}, "any_user": {"type": "int", "format": "flag"},
+      "service": {"type": "string"}, "service_user": {"type": "string"}
     }}
   },
   "edges": [
-    {"from": "Tree", "rel": "HAS_SYSTEMD_SERVICE", "to": "SystemdService", "display": "table", "title": "Services"}
+    {"from": "Tree", "rel": "HAS_SYSTEMD_SERVICE", "to": "SystemdService", "display": "table", "title": "Services"},
+    {"from": "Tree", "rel": "HAS_SYSTEMD_SOCKET", "to": "SystemdSocket", "display": "table", "title": "Sockets"}
   ]
 }

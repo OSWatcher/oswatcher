@@ -168,7 +168,10 @@ This replaces the "edge from the blob to the extraction root" considered earlier
 thousands of roots per blob and an empty extraction has none, so an edge cannot carry the record.
 
 Limit: the record is keyed by blob hash, not by path. If the same bytes appear at a path where an
-extractor would name its top-level items differently, they keep the first name.
+extractor would name its top-level items differently, they keep the first name. And what was extracted from a file is at every
+path of its bytes, selected or not: a copy of a configuration file in `/usr/share` has the same resources, and counts in a
+census. What is about the configuration that a system really uses is therefore the work of a `TreeExtractor`: sudoers was the
+first case (Ubuntu 26.04 has a second copy, in `/usr/share/sudo-common`).
 
 ### Hashes
 
@@ -225,8 +228,9 @@ An item counts once per path of its file. Three queries:
   same path as its target: `/bin/su` and, since the merge of `/usr`, `/usr/bin/su`. The hash of a symlink is
   the SHA-1 of its target, which tells where it leads. "Which binaries lost the flag" is one of these transitions.
 
-The base of a share is part of the question: one directory or several (`also`), and only the items whose own properties
-have some values (`where`: `machine` is `x86_64`, `state` is `loadable`).
+The base of a share is part of the question: one directory or several (`also`), with what is further down or not
+(`direct`: the libraries of `/usr/lib64`, without the plugins), and only the items whose own properties have some values
+(`where`: `machine` is `x86_64`, `state` is `loadable`).
 
 An entry point can be an attribute (no `display`). The API refuses more than 100 commits, 20,000 counts
 (commits × values) or 1,000,000 rows of directories × values, and a query stops after 60 s.
@@ -286,6 +290,22 @@ Extractors select by path pattern or MIME type.
   time on the root `Tree` (manifest `privileged`, see "Entry points on the root directory").
 - An extractor whose output is too large to run on every commit (`strings`) is on demand:
   `runner extract` runs it only when it is named.
+
+## What the stored facts do not say
+
+- **Module autoload** (`autoload`): a distribution can keep a module from being loaded by removing its alias from the kernel, as
+  Debian does for `rds` or `ax25`. Nothing in the image tells it from a module that never had one, so there is no row, and
+  no `blocked`. Comparing with another distribution or an older release shows it.
+- **Traffic control modules** have a row in every version of the kernel: before Linux 6.9 it asked for them by name
+  (`act_pedit`), and since then by alias (`net-act-pedit`). Their `aliases` property tells which. The other modules that are
+  asked for by name are not listed, except those of `AF_ALG`.
+- **Sockets** (`services`): `any_user` is about the mode of the socket file only. A directory above it or the service can
+  refuse, and an abstract name or a port has no such property. A unit has one row per address: count the units by `socket`.
+- **Canary** (`elf`): without the symbol `__stack_chk_fail`, it is only looked for in the code of x86-64 files.
+- **PE files**: nothing tells a .NET assembly from native code (`pe` has no `managed` flag), and flags such as `guard_cf` or
+  `cet_compat` mean little for one. Adding it needs the bytes of the Windows files, which the corpus does not have.
+- **The name of a commit is what the capture was told.** `win11-25h2-26100.265` has a kernel 10.0.26100.6584 (`file_version` of
+  `ntoskrnl.exe`): its files are of another build than its name.
 
 ## Repository wiring on `next`
 

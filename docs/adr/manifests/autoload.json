@@ -1,8 +1,8 @@
 {
   "name": "autoload",
-  "version": 2,
+  "version": 3,
   "kinds": {
-    "AutoloadModule": {"props": {"trigger": {"type": "string"}, "module": {"type": "string"}, "state": {"type": "string"}, "reach": {"type": "string"}, "blocked_by": {"type": "string"}, "aliases": {"type": "string"}}}
+    "AutoloadModule": {"props": {"trigger": {"type": "string"}, "module": {"type": "string"}, "old_name": {"type": "string"}, "state": {"type": "string"}, "reach": {"type": "string"}, "blocked_by": {"type": "string"}, "aliases": {"type": "string"}}}
   },
   "edges": [
     {"from": "Tree", "rel": "HAS_AUTOLOAD_MODULE", "to": "AutoloadModule", "display": "table", "title": "Module autoload"}
