@@ -1,0 +1,22 @@
+{
+  "name": "bootimage",
+  "version": 1,
+  "kinds": {
+    "BootImage": {"props": {"authenticode_sha256": {"type": "string", "refs": [{"kind": "RevokedImage", "prop": "sha256", "title": "Revoked"}, {"kind": "DeniedHash", "prop": "sha256", "title": "Denied by a shim"}]}, "machine": {"type": "string"}, "subsystem": {"type": "string"}, "signatures": {"type": "int"}, "signer": {"type": "string"}, "issuer": {"type": "string"}, "signature_matches": {"type": "int", "format": "flag"}, "shim_version": {"type": "string"}, "sbat": {"type": "int", "format": "flag"}}},
+    "SbatEntry": {"props": {"component": {"type": "string"}, "generation": {"type": "int"}, "level": {"type": "string", "refs": [{"kind": "RevokedSbat", "prop": "level", "title": "Revoked"}]}, "vendor": {"type": "string"}, "package": {"type": "string"}, "version": {"type": "string"}, "url": {"type": "string"}}},
+    "BootSigner": {"props": {"subject": {"type": "string"}, "issuer": {"type": "string"}, "not_before": {"type": "string"}, "not_after": {"type": "string"}, "role": {"type": "string"}, "sha256": {"type": "string", "refs": [{"kind": "RevokedCertificate", "prop": "sha256", "title": "Revoked"}, {"kind": "DeniedCertificate", "prop": "sha256", "title": "Denied by a shim"}]}}},
+    "VendorCertificate": {"props": {"subject": {"type": "string"}, "issuer": {"type": "string"}, "not_before": {"type": "string"}, "not_after": {"type": "string"}, "sha256": {"type": "string"}}},
+    "DeniedCertificate": {"props": {"subject": {"type": "string"}, "issuer": {"type": "string"}, "not_before": {"type": "string"}, "not_after": {"type": "string"}, "sha256": {"type": "string"}}},
+    "DeniedHash": {"props": {"sha256": {"type": "string"}}},
+    "SbatPolicy": {"props": {"policy": {"type": "string"}, "component": {"type": "string"}, "generation": {"type": "int"}, "date": {"type": "string"}}}
+  },
+  "edges": [
+    {"from": "Blob", "rel": "HAS_BOOT_IMAGE", "to": "BootImage", "display": "tree", "title": "Boot image"},
+    {"from": "BootImage", "rel": "HAS_SBAT_ENTRY", "to": "SbatEntry"},
+    {"from": "BootImage", "rel": "HAS_SIGNER", "to": "BootSigner"},
+    {"from": "BootImage", "rel": "HAS_VENDOR_CERTIFICATE", "to": "VendorCertificate"},
+    {"from": "BootImage", "rel": "HAS_DENIED_CERTIFICATE", "to": "DeniedCertificate"},
+    {"from": "BootImage", "rel": "HAS_DENIED_HASH", "to": "DeniedHash"},
+    {"from": "BootImage", "rel": "HAS_SBAT_POLICY", "to": "SbatPolicy"}
+  ]
+}

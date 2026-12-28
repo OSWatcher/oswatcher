@@ -56,7 +56,8 @@ unique constraint on `name`. The read side loads all of them at start and never 
 
 - `kinds`: node label → stored properties. Property spec: `type` is `string` or `int`; optional
   `format` is `hex`, `json` or `flag` (a display hint only). A `flag` is an `int` that is 0 or 1, shown in words;
-  a node without the property has no value, which is not the same as 0.
+  a node without the property has no value, which is not the same as 0. Optional `refs` say what the
+  property [refers to](#references).
 - `edges`: every allowed `(from) -[rel]-> (to)`. A kind with an outgoing edge is a container.
 - An edge whose `from` is not a kind of the same manifest is an **entry point**: it attaches the
   resource to a node owned by someone else: a `Blob`, or the root `Tree` of a commit for a fact about
@@ -69,6 +70,23 @@ unique constraint on `name`. The read side loads all of them at start and never 
 
 The manifests of the existing corpus are in [`manifests/`](manifests/). They are normative: the code
 that owns a manifest must emit exactly that JSON (key order aside).
+
+### References
+
+Some facts about a node change while the node does not: a boot image is signed once, and revoked years later. Such a
+fact is never stored on the node. The other side is a resource too (the revocation list), captured with its own dates,
+and a property says how to find it:
+
+```json
+"level": {"type": "string", "refs": [{"kind": "RevokedSbat", "prop": "level", "title": "Revoked"}]}
+```
+
+- A reference leads to the nodes of `kind`, of any manifest, whose property `prop` has **the same value**. There is no
+  other comparison: a rule such as "any generation before 4" is one node per refused generation (`grub,1`, `grub,2`,
+  `grub,3`), written by the extractor of the list.
+- Readers show the `title` with the first commit that has such a node ("Revoked since 2020-07-29, `dbx-20200729`"), and
+  tell when no branch has it any more in its last commit: a list can drop an entry.
+- A reference to a kind that no manifest describes leads to nothing.
 
 ## Write side (Python, in `neogit.resource`)
 
@@ -153,7 +171,7 @@ skipped.
 
 ## Read side
 
-Five query shapes serve every display mode:
+Seven query shapes serve every display mode:
 
 | Shape | Arguments | Serves |
 |---|---|---|
@@ -162,6 +180,8 @@ Five query shapes serve every display mode:
 | history | one selector, a commit range | timeline of a file, key, struct or field |
 | matrix | selectors × commits | heatmap, N-way comparison, provenance |
 | census | an entry point below a directory, a path of names and a property, commits | share of the files with a flag, by release |
+| references | a node | since when something refers to it or to what is below it |
+| lifespans | a kind | every node of the kind: its first and last commit in each branch, and its references |
 
 A **selector** is a path of edge names from a commit: the filesystem path, then optionally an
 entry-point relationship and names below it. Example:
@@ -224,7 +244,10 @@ files under `/DEBIAN/`). OS families differ in the source and in the catalogue, 
 Extractors select by path pattern or MIME type.
 
 - A package history (`capture_history <package>`) is a branch with one commit per version, taken from
-  snapshot.debian.org.
+  snapshot.debian.org or Launchpad.
+- An installation medium (`capture_media`) is a commit with its EFI directory only, read from an installation tree or,
+  with range requests, from its ISO.
+- A list that changes (`capture_revocations`) is a branch with the whole list in each commit, dated by its publication.
 - A source also yields what the directory cannot keep: the files with a setuid or setgid bit or with
   file capabilities, read from the mount or from the tar headers. The builder stores them at capture
   time on the root `Tree` (manifest `privileged`, see "Entry points on the root directory").
