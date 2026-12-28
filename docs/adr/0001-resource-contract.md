@@ -140,6 +140,20 @@ Per source node and extractor, as a property on the source node:
 - Bumping the version re-runs exactly the stale blobs.
 - `PluginRun`, its one-property-per-plugin model and the neogit release per plugin go away.
 
+The root `Tree` of a commit has the same property once an extractor has nothing left to extract from the files of the
+commit:
+
+```
+(t:Tree).extracted_<extractor name> = <manifest version>      // every file below was looked at
+```
+
+- A commit without it shows only what its files share with other commits. **Nothing may be counted there**: 1,368
+  binaries in one release and 38 in the next one can be the same system, half analyzed.
+- The runner writes it last, when no file failed. An `Unavailable` file is not left to extract. For an extractor that
+  selects by MIME type, every file needs a type first: otherwise nothing tells which files it wants.
+- Only the current version counts: a version bump makes the commit incomplete until it is extracted again.
+- What is attached to the root itself has the same record, so one rule tells whether a kind can be counted.
+
 This replaces the "edge from the blob to the extraction root" considered earlier: symbols have
 thousands of roots per blob and an empty extraction has none, so an edge cannot carry the record.
 
@@ -192,15 +206,16 @@ selector: `/usr/bin::HAS_ELF`. The value of an item is a property of its node, o
 of edge names leads to below it (`Service/ProtectSystem`, then `value`), or whether that node is there.
 An item counts once per path of its file. Three queries:
 
-- `census`: per commit, the number of items with each value, without a value, and in total.
+- `census`: per commit, the number of items with each value, without a value, and in total, and whether the commit was
+  fully analyzed ([run record](#run-record)). Readers show no number for a commit that was not. `lifespans` tells how
+  many such commits a branch has.
 - `censusItems`: the items behind one number (a commit and a value).
 - `censusChanges`: the items that are in two commits at the same path with another value in each, and how
   many went from each value to each other one. A directory that is a symlink in the other commit is the
   same path as its target: `/bin/su` and, since the merge of `/usr`, `/usr/bin/su`. The hash of a symlink is
   the SHA-1 of its target, which tells where it leads. "Which binaries lost the flag" is one of these transitions.
 
-An entry point can be an attribute (no `display`). Zero items can mean that nothing was extracted: the
-census does not tell it from a system without any. The API refuses more than 100 commits, 20,000 counts
+An entry point can be an attribute (no `display`). The API refuses more than 100 commits, 20,000 counts
 (commits × values) or 1,000,000 rows of directories × values, and a query stops after 60 s.
 
 ### Entry points on the root directory
@@ -243,6 +258,8 @@ image, a root filesystem tarball, a container image, a binary package (a `.deb`,
 files under `/DEBIAN/`). OS families differ in the source and in the catalogue, not in code.
 Extractors select by path pattern or MIME type.
 
+- The history of a cloud image (`capture_series [<image>]`) is a branch `cloud-builds/<image>` with the first build of each
+  quarter, dated by the build. The branch of the distribution keeps one commit per release.
 - A package history (`capture_history <package>`) is a branch with one commit per version, taken from
   snapshot.debian.org or Launchpad.
 - An installation medium (`capture_media`) is a commit with its EFI directory only, read from an installation tree or,

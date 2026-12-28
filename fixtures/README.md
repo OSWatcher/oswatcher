@@ -2,7 +2,8 @@
 
 A tiny corpus for the tests of everything that reads the graph: 106 nodes and 150 relationships, written by the real
 `neogit commit` and the real extraction runner, then exported. It has the constraints, the nodes, the
-relationships, the manifests (`filesystem` and `ini`) and the run records (`Blob.extracted_ini`).
+relationships, the manifests (`filesystem` and `ini`) and the run records (`extracted_ini`, on the files and on the root
+directories).
 
 `ini` is a toy resource kind (`Blob -HAS_INI-> IniFile -HAS_SECTION-> IniSection -HAS_KEY-> IniKey {value}`). No code
 that reads the graph may name it: it proves that the read side only depends on the manifests.

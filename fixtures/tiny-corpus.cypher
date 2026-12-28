@@ -127,6 +127,11 @@ UNWIND [
 MERGE (n:Manifest {name: row.name}) SET n += row;
 
 UNWIND [
+  {extracted_ini: 1, hash: "724ffef800150d7b27b49e8ba8eeaeab00179945", sha1sum: "724ffef800150d7b27b49e8ba8eeaeab00179945"},
+  {extracted_ini: 1, hash: "c6de151ce0c64028e8631c9c5388ac0a14b2e700", sha1sum: "c6de151ce0c64028e8631c9c5388ac0a14b2e700"},
+  {extracted_ini: 1, hash: "e2781ebd31aafe4b1059a6d7300d251d22c8dba2", sha1sum: "e2781ebd31aafe4b1059a6d7300d251d22c8dba2"},
+  {extracted_ini: 1, hash: "e55cf32a7d673d2999ec89f05bd45707224ea062", sha1sum: "e55cf32a7d673d2999ec89f05bd45707224ea062"},
+  {extracted_ini: 1, hash: "ecc1c4e2c5dce2fde41de3e5c85806d5a7b09b1e", sha1sum: "ecc1c4e2c5dce2fde41de3e5c85806d5a7b09b1e"},
   {hash: "080923ab10b8b231246f27af0d611d7a029ec811", sha1sum: "080923ab10b8b231246f27af0d611d7a029ec811"},
   {hash: "0f2cd3d544c81facefb8350649c7fd897bd11763", sha1sum: "0f2cd3d544c81facefb8350649c7fd897bd11763"},
   {hash: "139b3544816caf429082e685447054fb58f616f9", sha1sum: "139b3544816caf429082e685447054fb58f616f9"},
@@ -142,20 +147,15 @@ UNWIND [
   {hash: "5d443b69566377b908324b9c3ce840c8325d6462", sha1sum: "5d443b69566377b908324b9c3ce840c8325d6462"},
   {hash: "674b103108422db3005dca8516b6b0c5eff79a27", sha1sum: "674b103108422db3005dca8516b6b0c5eff79a27"},
   {hash: "67e049a647489cc6e14978e73dd90d3a8a7ff38f", sha1sum: "67e049a647489cc6e14978e73dd90d3a8a7ff38f"},
-  {hash: "724ffef800150d7b27b49e8ba8eeaeab00179945", sha1sum: "724ffef800150d7b27b49e8ba8eeaeab00179945"},
   {hash: "74ceee82f9ae7b11b499891b6d8bc84ba4082b51", sha1sum: "74ceee82f9ae7b11b499891b6d8bc84ba4082b51"},
   {hash: "77997d0042bf37a1a2dc7ed2c77f0d7acd75e03b", sha1sum: "77997d0042bf37a1a2dc7ed2c77f0d7acd75e03b"},
   {hash: "80825bb3df9746614625c444e163ce2760bf6809", sha1sum: "80825bb3df9746614625c444e163ce2760bf6809"},
   {hash: "a7b96714e294214d5ac84eba729cd52dd404a247", sha1sum: "a7b96714e294214d5ac84eba729cd52dd404a247"},
   {hash: "afcb038cd6b5fb81819d2c16535c9bace2214c28", sha1sum: "afcb038cd6b5fb81819d2c16535c9bace2214c28"},
-  {hash: "c6de151ce0c64028e8631c9c5388ac0a14b2e700", sha1sum: "c6de151ce0c64028e8631c9c5388ac0a14b2e700"},
   {hash: "d20069e4dc0eb565712ffcab883c80b6c76b6069", sha1sum: "d20069e4dc0eb565712ffcab883c80b6c76b6069"},
   {hash: "d78d02291b47ae20bc9c56ca7fa1bf7a195f8612", sha1sum: "d78d02291b47ae20bc9c56ca7fa1bf7a195f8612"},
   {hash: "da39a3ee5e6b4b0d3255bfef95601890afd80709", sha1sum: "da39a3ee5e6b4b0d3255bfef95601890afd80709"},
   {hash: "df83730fed577a9e3ab473e35137bf1e5d1a52ad", sha1sum: "df83730fed577a9e3ab473e35137bf1e5d1a52ad"},
-  {hash: "e2781ebd31aafe4b1059a6d7300d251d22c8dba2", sha1sum: "e2781ebd31aafe4b1059a6d7300d251d22c8dba2"},
-  {hash: "e55cf32a7d673d2999ec89f05bd45707224ea062", sha1sum: "e55cf32a7d673d2999ec89f05bd45707224ea062"},
-  {hash: "ecc1c4e2c5dce2fde41de3e5c85806d5a7b09b1e", sha1sum: "ecc1c4e2c5dce2fde41de3e5c85806d5a7b09b1e"},
   {hash: "f5177268c88d61cd398c2b065bf121987ee99898", sha1sum: "f5177268c88d61cd398c2b065bf121987ee99898"}
 ] AS row
 MERGE (n:Tree {hash: row.hash}) SET n += row;
