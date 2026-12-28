@@ -1,0 +1,12 @@
+{
+  "name": "sudo",
+  "version": 1,
+  "kinds": {
+    "SudoRule": {"props": {"who": {"type": "string"}, "host": {"type": "string"}, "runas": {"type": "string"}, "nopasswd": {"type": "int", "format": "flag"}, "command": {"type": "string"}}},
+    "SudoDefault": {"props": {"scope": {"type": "string"}, "setting": {"type": "string"}}}
+  },
+  "edges": [
+    {"from": "Blob", "rel": "HAS_SUDO_RULE", "to": "SudoRule", "display": "table", "title": "Sudo rules"},
+    {"from": "Blob", "rel": "HAS_SUDO_DEFAULT", "to": "SudoDefault", "display": "table", "title": "Sudo defaults"}
+  ]
+}

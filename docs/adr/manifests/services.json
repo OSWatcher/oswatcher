@@ -1,0 +1,26 @@
+{
+  "name": "services",
+  "version": 1,
+  "kinds": {
+    "SystemdService": {"props": {
+      "user": {"type": "string"}, "DevicePolicy": {"type": "string"}, "DynamicUser": {"type": "string"},
+      "KeyringMode": {"type": "string"}, "LockPersonality": {"type": "string"}, "MemoryDenyWriteExecute": {"type": "string"},
+      "NoNewPrivileges": {"type": "string"}, "PrivateDevices": {"type": "string"}, "PrivateIPC": {"type": "string"},
+      "PrivateMounts": {"type": "string"}, "PrivateNetwork": {"type": "string"}, "PrivatePIDs": {"type": "string"},
+      "PrivateTmp": {"type": "string"}, "PrivateUsers": {"type": "string"}, "ProcSubset": {"type": "string"},
+      "ProtectClock": {"type": "string"}, "ProtectControlGroups": {"type": "string"}, "ProtectHome": {"type": "string"},
+      "ProtectHostname": {"type": "string"}, "ProtectKernelLogs": {"type": "string"}, "ProtectKernelModules": {"type": "string"},
+      "ProtectKernelTunables": {"type": "string"}, "ProtectProc": {"type": "string"}, "ProtectSystem": {"type": "string"},
+      "RemoveIPC": {"type": "string"}, "RestrictRealtime": {"type": "string"}, "RestrictSUIDSGID": {"type": "string"},
+      "RootDirectory": {"type": "string"}, "RootImage": {"type": "string"}, "UMask": {"type": "string"},
+      "AmbientCapabilities": {"type": "string"}, "CapabilityBoundingSet": {"type": "string"}, "DeviceAllow": {"type": "string"},
+      "IPAddressAllow": {"type": "string"}, "IPAddressDeny": {"type": "string"}, "InaccessiblePaths": {"type": "string"},
+      "NoExecPaths": {"type": "string"}, "ReadOnlyPaths": {"type": "string"}, "ReadWritePaths": {"type": "string"},
+      "RestrictAddressFamilies": {"type": "string"}, "RestrictFileSystems": {"type": "string"}, "RestrictNamespaces": {"type": "string"},
+      "SystemCallArchitectures": {"type": "string"}, "SystemCallFilter": {"type": "string"}
+    }}
+  },
+  "edges": [
+    {"from": "Tree", "rel": "HAS_SYSTEMD_SERVICE", "to": "SystemdService", "display": "table", "title": "Services"}
+  ]
+}

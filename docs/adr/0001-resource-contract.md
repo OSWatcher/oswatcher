@@ -108,9 +108,17 @@ class Extractor(Protocol):
     manifest: Manifest
     select: Select                     # paths (case-insensitive globs) and/or MIME types
     def extract(self, src: Source) -> Iterable[Item]: ...   # top-level items, attached to the blob
+
+class TreeExtractor(Protocol):         # what several files tell together, about the whole system
+    manifest: Manifest                 # its entry points are on the Tree
+    select: Select                     # paths only
+    def extract_tree(self, files: Sequence[Source]) -> Iterable[Item]: ...   # attached to the root Tree
 ```
 
 - An extractor has **no database access**. Tests call `extract` on a file and compare items.
+- A `TreeExtractor` computes the effective state of a system, that no file has: the modules that can be loaded once the
+  rules of modprobe are applied, a service with its drop-ins, who can call a D-Bus name after all the policies. It is done
+  when writing and not by the readers, so that census, diff, timeline and matrix work on it like on anything else.
 - `extract` raises `Unavailable` when an external input can never be had (no PDB on the symbol
   server). Any other exception is a failure to retry.
 - Trees can be huge (a SOFTWARE hive has millions of keys): children are consumed lazily, hashed
@@ -152,7 +160,9 @@ commit:
 - The runner writes it last, when no file failed. An `Unavailable` file is not left to extract. For an extractor that
   selects by MIME type, every file needs a type first: otherwise nothing tells which files it wants.
 - Only the current version counts: a version bump makes the commit incomplete until it is extracted again.
-- What is attached to the root itself has the same record, so one rule tells whether a kind can be counted.
+- What is attached to the root itself has the same record, so one rule tells whether a kind can be counted. For a
+  `TreeExtractor` it is also the run record: the hash of the root covers every file, so the same system is never extracted
+  twice, and one file that cannot be read leaves the whole of it to do again.
 
 This replaces the "edge from the blob to the extraction root" considered earlier: symbols have
 thousands of roots per blob and an empty extraction has none, so an edge cannot carry the record.
@@ -215,6 +225,9 @@ An item counts once per path of its file. Three queries:
   same path as its target: `/bin/su` and, since the merge of `/usr`, `/usr/bin/su`. The hash of a symlink is
   the SHA-1 of its target, which tells where it leads. "Which binaries lost the flag" is one of these transitions.
 
+The base of a share is part of the question: one directory or several (`also`), and only the items whose own properties
+have some values (`where`: `machine` is `x86_64`, `state` is `loadable`).
+
 An entry point can be an attribute (no `display`). The API refuses more than 100 commits, 20,000 counts
 (commits × values) or 1,000,000 rows of directories × values, and a query stops after 60 s.
 
@@ -223,8 +236,11 @@ An entry point can be an attribute (no `display`). The API refuses more than 100
 A resource about a whole system, such as the setuid files (`Tree -[HAS_PRIVILEGED_FILE]-> PrivilegedFile`),
 is attached to the root `Tree` of the commit:
 
-- The writer attaches it to that directory only. The name of an item about a file is the absolute path of
-  the file (`/usr/bin/sudo`).
+- The writer attaches it to that directory only: the capture (`Neogit.attach`), or a `TreeExtractor`. The name of an item
+  about a file is the absolute path of the file (`/usr/bin/sudo`). Any other name must stay the same from one release to
+  the next: `net-pf rxrpc`, without the version of the kernel.
+- In a diff of such a table, a name that is a path follows a directory that is a symlink in the other commit, as in
+  `censusChanges`: the merge of `/usr/sbin` in `/usr/bin` changes no row.
 - **A node that has children of its own is compared by them alone.** What is attached to it is another
   diff, asked for by the name of the relationship (`/::HAS_PRIVILEGED_FILE`, the `entry_point` argument of
   the procedure). So a filesystem diff is the same with and without such a resource. A node whose kind has
