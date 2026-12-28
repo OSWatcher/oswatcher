@@ -1,6 +1,6 @@
 {
   "name": "revocation",
-  "version": 2,
+  "version": 3,
   "kinds": {
     "RevokedImage": {"props": {"sha256": {"type": "string"}, "machine": {"type": "string"}, "file": {"type": "string"}, "company": {"type": "string"}, "description": {"type": "string"}, "authority": {"type": "string"}, "added": {"type": "string"}, "optional": {"type": "int", "format": "flag"}}},
     "RevokedCertificate": {"props": {"sha256": {"type": "string"}, "sha1": {"type": "string"}, "subject": {"type": "string"}, "issuer": {"type": "string"}, "not_before": {"type": "string"}, "not_after": {"type": "string"}, "description": {"type": "string"}, "added": {"type": "string"}}},
