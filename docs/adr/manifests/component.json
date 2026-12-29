@@ -3,13 +3,13 @@
   "version": 1,
   "kinds": {
     "Component": {"props": {"name": {"type": "string"}, "version": {"type": "string"}, "architecture": {"type": "string"}, "language": {"type": "string"}, "public_key_token": {"type": "string"}, "version_scope": {"type": "string"}, "type": {"type": "string"}}},
-    "ComponentFile": {"props": {"name": {"type": "string"}, "path": {"type": "string"}, "digest": {"type": "string"}, "algorithm": {"type": "string"}, "descriptor": {"type": "string"}}},
-    "ComponentKey": {"props": {"key": {"type": "string"}, "owner": {"type": "int", "format": "flag"}, "descriptor": {"type": "string"}}},
+    "ComponentFile": {"props": {"name": {"type": "string"}, "path": {"type": "string", "format": "path"}, "digest": {"type": "string"}, "algorithm": {"type": "string"}, "descriptor": {"type": "string", "format": "sibling"}}},
+    "ComponentKey": {"props": {"key": {"type": "string"}, "owner": {"type": "int", "format": "flag"}, "descriptor": {"type": "string", "format": "sibling"}}},
     "ComponentValue": {"props": {"name": {"type": "string"}, "type": {"type": "string"}, "value": {"type": "string"}, "owner": {"type": "int", "format": "flag"}}},
     "ComponentDescriptor": {"props": {"name": {"type": "string"}, "sddl": {"type": "string"}}}
   },
   "edges": [
-    {"from": "Blob", "rel": "HAS_COMPONENT", "to": "Component", "display": "tree", "title": "Component"},
+    {"from": "Blob", "rel": "HAS_COMPONENT", "to": "Component", "display": "tree", "title": "Component", "identity": ["name", "architecture", "language", "public_key_token"]},
     {"from": "Component", "rel": "HAS_FILE", "to": "ComponentFile"},
     {"from": "Component", "rel": "HAS_KEY", "to": "ComponentKey"},
     {"from": "ComponentKey", "rel": "HAS_VALUE", "to": "ComponentValue"},

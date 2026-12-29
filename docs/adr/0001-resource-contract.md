@@ -55,14 +55,20 @@ unique constraint on `name`. The read side loads all of them at start and never 
 ```
 
 - `kinds`: node label → stored properties. Property spec: `type` is `string` or `int`; optional
-  `format` is `hex`, `json` or `flag` (a display hint only). A `flag` is an `int` that is 0 or 1, shown in words;
-  a node without the property has no value, which is not the same as 0. Optional `refs` say what the
+  `format` is `hex`, `json`, `flag`, `path` or `sibling` (a display hint only). A `flag` is an `int` that is 0 or 1, shown in words;
+  a node without the property has no value, which is not the same as 0. A `path` is the one of a file of the same commit, and
+  a `sibling` the name of an item next to this one: readers make a link of both. Optional `refs` say what the
   property [refers to](#references).
 - `edges`: every allowed `(from) -[rel]-> (to)`. A kind with an outgoing edge is a container.
 - An edge whose `from` is not a kind of the same manifest is an **entry point**: it attaches the
   resource to a node owned by someone else: a `Blob`, or the root `Tree` of a commit for a fact about
   its whole filesystem ([rules](#entry-points-on-the-root-directory)). Entry points carry `display`
   (`tree`, `table`, or the name of a custom renderer such as `struct`) and a `title`.
+- An entry point can have an `identity`: the properties that make two items the same one, when the name of their file changes with
+  their version (`"identity": ["name", "architecture", "language", "public_key_token"]`). Timeline, history and heatmap then look for the
+  item in the whole directory of its file, and not only under the name of one version. A commit can have several versions side by
+  side: they show the highest one, by the other properties in the order of the manifest, and name the others. A commit that was
+  not [fully analyzed](#run-record) tells nothing: it can have a newer version that nobody read.
 - An entry point without `display` is an **attribute** of the node it attaches to (a MIME type): it
   is shown on that node and never listed as a browsable resource.
 - Rules every reader enforces: a pair of kinds is linked by at most one relationship type; an
@@ -84,6 +90,13 @@ and a property says how to find it:
 - A reference leads to the nodes of `kind`, of any manifest, whose property `prop` has **the same value**. There is no
   other comparison: a rule such as "any generation before 4" is one node per refused generation (`grub,1`, `grub,2`,
   `grub,3`), written by the extractor of the list. The security versions of the Windows boot manager are the same.
+- **Where it is dated.** The other side can also have copies: Windows ships the lists of Secure Boot, and a build that has one says
+  nothing about when it was published, nor whether it still holds. An optional `branches`, the start of the names of some branches
+  (`"branches": "revocations/"`), says which commits count: only they give the first and the last date, and only their last commits
+  tell whether the reference is current. Without it, every branch counts.
+- **What it means.** The nodes of one kind can say opposite things, as the rules of a policy that deny and the ones that allow. An
+  optional `where` keeps the ones that also have some values (`"where": {"action": "deny"}`), so each meaning is a reference of its own,
+  with its title and its dates. `"tone": "neutral"` is for the ones that are not a warning.
 - A node can be named in more than one way: a list has the SHA-256 of a certificate, another one only its SHA-1. It then has
   one property with a reference for each.
 - Readers show the `title` with the first commit that has such a node ("Revoked since 2020-07-29, `dbx-20200729`"), and
@@ -147,7 +160,10 @@ Per source node and extractor, as a property on the source node:
 ```
 
 - A blob shared by 30 builds is extracted once.
-- Bumping the version re-runs exactly the stale blobs.
+- Bumping the version re-runs exactly the stale blobs. So it is bumped when the extractor gives other rows for the same file, and only
+  then: a title, a display, a format, a reference or an identity is for the readers, and the new document replaces the stored one under
+  the same version. The API must know a new element before a manifest has it, as it leaves out a manifest that it cannot read. An older
+  extractor that runs afterwards puts its own document back.
 - `PluginRun`, its one-property-per-plugin model and the neogit release per plugin go away.
 
 The root `Tree` of a commit has the same property once an extractor has nothing left to extract from the files of the
